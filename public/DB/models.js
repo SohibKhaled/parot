@@ -65,14 +65,38 @@ const reportSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+const attendanceSchema = new mongoose.Schema(
+  {
+    studentId: { type: String, required: true, trim: true },
+    studentName: { type: String, required: true, trim: true },
+    studentEmail: { type: String, required: true, lowercase: true, trim: true },
+    subject: { type: String, required: true, trim: true },
+    sessionDate: { type: String, required: true },
+    status: { type: String, enum: ['Present', 'Late', 'Excused', 'Absent'], default: 'Present' },
+    method: { type: String, enum: ['QR-Scan', 'Manual', 'Self-Verify'], default: 'QR-Scan' },
+    scannedBy: { type: String, default: 'Instructor' },
+    scannedByEmail: { type: String, default: '' },
+    location: {
+      lat: { type: Number, default: null },
+      lng: { type: Number, default: null },
+      accuracyMeters: { type: Number, default: null },
+      label: { type: String, default: '' },
+      distanceMeters: { type: Number, default: null },
+    },
+  },
+  { timestamps: true }
+);
+
 const Announcement = mongoose.model('Announcement', announcementSchema);
 const Assignment = mongoose.model('Assignment', assignmentSchema);
 const Grade = mongoose.model('Grade', gradeSchema);
 const Report = mongoose.model('Report', reportSchema);
+const Attendance = mongoose.model('Attendance', attendanceSchema);
 
 module.exports = {
   Announcement,
   Assignment,
   Grade,
   Report,
+  Attendance,
 };

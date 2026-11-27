@@ -6,20 +6,29 @@
   </head>
   <body>
     <div
-      class="flex h-screen bg-gray-50 dark:bg-purple-900"
+      class="flex h-screen overflow-hidden bg-gray-50 dark:bg-purple-900"
       :class="{ 'overflow-hidden': isSideMenuOpen }"
     >
       <% const activePage = 'lectures'; %>
       <%- include('partials/sidebar') %>
 
-      <div class="flex flex-col flex-1 w-full">
+      <div class="flex flex-col flex-1 w-full min-w-0">
         <%- include('partials/header') %>
 
         <main id="parot-main" class="h-full overflow-y-auto">
-          <div class="container px-6 mx-auto grid">
-            <h2 class="my-6 text-2xl font-semibold text-gray-700 dark:text-gray-200">
-              Lectures
-            </h2>
+          <div class="container px-4 sm:px-6 mx-auto min-w-0 pb-10">
+            <div class="my-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h2 class="text-2xl font-semibold text-gray-700 dark:text-gray-200">
+                Lectures
+              </h2>
+              <input
+                type="search"
+                id="subjectSearch"
+                placeholder="Search subjects..."
+                oninput="filterSubjects(this.value)"
+                class="w-full sm:w-64 px-3.5 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+              />
+            </div>
 
             <% if (user.userType === 'teacher' || user.userType === 'admin') { %>
             <form action="/subjects" method="post" class="bg-white dark:bg-gray-800 rounded-lg p-4 mb-6 shadow grid gap-3 sm:grid-cols-4">
@@ -32,38 +41,60 @@
             </form>
             <% } %>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pb-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-8">
               <% (subjects || []).forEach(sub => { %>
-              <div class="mx-2 mt-4 block rounded-lg bg-blue-50 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:text-white dark:bg-gray-800 flex flex-col">
+              <div data-sub-card data-sub-name="<%= (sub.name + ' ' + sub.code).toLowerCase() %>" class="block rounded-lg bg-blue-50 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:text-white dark:bg-gray-800 flex flex-col overflow-hidden">
                 <a href="/sub?subject=<%= encodeURIComponent(sub.slug) %>">
                   <img
-                    class="rounded-t-lg w-full h-48 object-cover"
+                    class="rounded-t-lg w-full h-44 object-cover"
                     src="/<%= sub.image || 'assets/img/programming.png' %>"
                     alt="<%= sub.name %>"
                   />
                 </a>
-                <div class="p-6 flex-1 flex flex-col">
-                  <h5 class="mb-2 text-xl font-medium leading-tight text-neutral-800 dark:text-neutral-50">
-                    <%= sub.name %>
-                  </h5>
-                  <p class="mb-4 text-base text-neutral-600 dark:text-neutral-200 flex-1">
+                <div class="p-5 flex-1 flex flex-col">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <h5 class="text-xl font-medium leading-tight text-neutral-800 dark:text-neutral-50">
+                      <%= sub.name %>
+                    </h5>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200"><%= sub.code || 'COURSE' %></span>
+                  </div>
+                  <p class="mb-4 text-sm text-neutral-600 dark:text-neutral-200 flex-1">
                     <%= sub.description || 'Explore lecture notes and materials.' %>
                   </p>
-                  <div class="flex items-center justify-between pt-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
                     <span class="text-xs text-gray-500 dark:text-gray-400"><%= (sub.materials || []).length %> materials</span>
-                    <button
-                      type="button"
-                      onclick="parotGo('/sub?subject=<%= encodeURIComponent(sub.slug) %>')"
-                      class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-purple-600 dark:hover:bg-purple-700"
-                    >
-                      Show Material
-                    </button>
+                    <div class="flex gap-2">
+                      <% if (user.userType === 'teacher' || user.userType === 'admin') { %>
+                      <a
+                        href="/attendance?subject=<%= encodeURIComponent(sub.name) %>"
+                        class="inline-flex items-center px-3 py-2 text-xs font-semibold text-purple-700 bg-purple-100 rounded-lg hover:bg-purple-200 dark:bg-gray-700 dark:text-purple-200"
+                      >
+                        📷 Attendance
+                      </a>
+                      <% } %>
+                      <button
+                        type="button"
+                        onclick="parotGo('/sub?subject=<%= encodeURIComponent(sub.slug) %>')"
+                        class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 dark:bg-purple-600 dark:hover:bg-purple-700"
+                      >
+                        Show Material
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
               <% }) %>
             </div>
           </div>
+          <script>
+            function filterSubjects(q) {
+              const norm = (q || '').trim().toLowerCase();
+              document.querySelectorAll('[data-sub-card]').forEach(function (el) {
+                const hay = el.getAttribute('data-sub-name') || '';
+                el.style.display = !norm || hay.includes(norm) ? '' : 'none';
+              });
+            }
+          </script>
         </main>
       </div>
     </div>

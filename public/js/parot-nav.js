@@ -2,19 +2,21 @@
   const pageCache = new Map();
   const CACHE_TTL_MS = 30000;
   const SKIP_PREFIXES = ['/logout', '/demo/', '/room', '/auth/', '/google/', '/files/', '/qr'];
+  let activeController = null;
+  let prefetchController = null;
 
-  // Tiny instant top progress bar
+  // Lightweight top progress bar
   const bar = document.createElement('div');
   bar.id = 'parot-progress-bar';
   bar.style.cssText =
-    'position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#9333ea,#ec4899,#3b82f6);z-index:9999;transition:width 0.18s ease,opacity 0.2s ease;opacity:0;pointer-events:none;';
+    'position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#9333ea,#ec4899,#3b82f6);z-index:9999;transition:width 0.16s ease,opacity 0.18s ease;opacity:0;pointer-events:none;';
   document.addEventListener('DOMContentLoaded', () => {
     document.body.appendChild(bar);
   });
 
   function showBar() {
     bar.style.opacity = '1';
-    bar.style.width = '65%';
+    bar.style.width = '70%';
   }
 
   function hideBar() {
@@ -23,14 +25,16 @@
       bar.style.opacity = '0';
       setTimeout(() => {
         bar.style.width = '0';
-      }, 180);
-    }, 80);
+      }, 150);
+    }, 60);
   }
 
   function shouldIntercept(urlStr, anchorEl) {
     if (!urlStr) return false;
     if (anchorEl) {
-      if (anchorEl.target === '_blank' || anchorEl.hasAttribute('download')) return false;
+      if (anchorEl.target === '_blank' || anchorEl.hasAttribute('download') || anchorEl.hasAttribute('data-no-pjax')) {
+        return false;
+      }
     }
     let url;
     try {
@@ -45,51 +49,77 @@
     return url;
   }
 
-  async function fetchHtml(fullUrl) {
+  async function fetchHtml(fullUrl, { controller, timeoutMs = 8000 } = {}) {
     const cached = pageCache.get(fullUrl);
     if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
       return cached.html;
     }
-    const res = await fetch(fullUrl, {
-      headers: { 'X-Parot-Nav': '1' },
-      credentials: 'same-origin',
-    });
-    if (!res.ok || res.redirected) {
-      if (res.redirected) {
-        location.href = res.url;
-        return null;
+    const timer = setTimeout(() => {
+      if (controller) controller.abort();
+    }, timeoutMs);
+
+    try {
+      const res = await fetch(fullUrl, {
+        headers: { 'X-Parot-Nav': '1' },
+        credentials: 'same-origin',
+        signal: controller ? controller.signal : undefined,
+      });
+      clearTimeout(timer);
+      if (!res.ok || res.redirected) {
+        if (res.redirected) {
+          location.href = res.url;
+          return null;
+        }
+        throw new Error('HTTP ' + res.status);
       }
-      throw new Error('HTTP ' + res.status);
+      const html = await res.text();
+      pageCache.set(fullUrl, { html, ts: Date.now() });
+      return html;
+    } catch (err) {
+      clearTimeout(timer);
+      throw err;
     }
-    const html = await res.text();
-    pageCache.set(fullUrl, { html, ts: Date.now() });
-    return html;
   }
 
+  // Gentle single-target prefetch on hover/touch (never bursts 6 parallel requests!)
   function prefetch(urlStr) {
     const url = shouldIntercept(urlStr);
     if (!url) return;
     const full = url.href;
-    if (pageCache.has(full)) return;
-    fetchHtml(full).catch(() => {});
+    if (full === location.href) return;
+    const cached = pageCache.get(full);
+    if (cached && Date.now() - cached.ts < CACHE_TTL_MS) return;
+
+    if (prefetchController) prefetchController.abort();
+    prefetchController = new AbortController();
+    fetchHtml(full, { controller: prefetchController, timeoutMs: 4000 }).catch(() => {});
   }
 
   function updateSidebarActive(pathname) {
     const norm = pathname.toLowerCase();
     document.querySelectorAll('[data-nav-href]').forEach((li) => {
       const target = (li.getAttribute('data-nav-href') || '').toLowerCase();
-      const isMatch = target === norm || (target === '/lec' && norm === '/sub');
+      const isMatch =
+        target === norm ||
+        (target === '/lec' && norm === '/sub') ||
+        (target === '/study' && ['/pomodoro1', '/office', '/withfriends'].includes(norm));
       const barSpan = li.querySelector('[data-active-bar]');
       const link = li.querySelector('a');
       if (barSpan) barSpan.style.display = isMatch ? 'block' : 'none';
       if (link) {
-        if (isMatch) {
-          link.classList.add('text-gray-800', 'dark:text-gray-100');
-        } else {
-          link.classList.remove('text-gray-800', 'dark:text-gray-100');
-        }
+        if (isMatch) link.classList.add('text-gray-800', 'dark:text-gray-100');
+        else link.classList.remove('text-gray-800', 'dark:text-gray-100');
       }
     });
+  }
+
+  function runCleanup() {
+    if (typeof window.__parotCleanup === 'function') {
+      try {
+        window.__parotCleanup();
+      } catch (e) {}
+      window.__parotCleanup = null;
+    }
   }
 
   function runScripts(container) {
@@ -119,10 +149,21 @@
       return;
     }
 
+    // Abort any queued prefetch + stale navigation immediately so this click executes right away
+    if (prefetchController) {
+      prefetchController.abort();
+      prefetchController = null;
+    }
+    if (activeController) {
+      activeController.abort();
+    }
+    activeController = new AbortController();
+    const myController = activeController;
+
     showBar();
     try {
-      const html = await fetchHtml(url.href);
-      if (!html) return;
+      const html = await fetchHtml(url.href, { controller: myController, timeoutMs: 8000 });
+      if (!html || myController.signal.aborted) return;
 
       const doc = new DOMParser().parseFromString(html, 'text/html');
       const nextMain = doc.querySelector('#parot-main');
@@ -131,6 +172,7 @@
         return;
       }
 
+      runCleanup();
       document.title = doc.title || document.title;
       currentMain.className = nextMain.className;
       currentMain.innerHTML = nextMain.innerHTML;
@@ -142,21 +184,17 @@
 
       updateSidebarActive(url.pathname);
       runScripts(currentMain);
-
-      // Re-scan Alpine components inside updated main if Alpine is present
-      if (window.Alpine && typeof window.Alpine.discoverUninitializedComponents === 'function') {
-        window.Alpine.discoverUninitializedComponents((el) => {
-          window.Alpine.initializeComponent(el);
-        });
-      }
     } catch (err) {
+      if (err && err.name === 'AbortError') return;
       location.href = url.href;
     } finally {
-      hideBar();
+      if (activeController === myController) {
+        activeController = null;
+        hideBar();
+      }
     }
   }
 
-  // Intercept link clicks
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const anchor = e.target.closest('a[href]');
@@ -167,7 +205,6 @@
     navigateTo(url.href, true);
   });
 
-  // Prefetch on hover/touch for 0ms clicks
   document.addEventListener(
     'mouseover',
     (e) => {
@@ -177,7 +214,15 @@
     { passive: true }
   );
 
-  // Clear cache on form submits so fresh mutations always load
+  document.addEventListener(
+    'touchstart',
+    (e) => {
+      const anchor = e.target.closest('a[href]');
+      if (anchor) prefetch(anchor.getAttribute('href'));
+    },
+    { passive: true }
+  );
+
   document.addEventListener('submit', () => {
     pageCache.clear();
     showBar();
@@ -189,18 +234,7 @@
     }
   });
 
-  // Expose helper for buttons
   window.parotGo = function (url) {
     navigateTo(url, true);
   };
-
-  // Gently pre-warm main sidebar routes after initial load
-  window.addEventListener('load', () => {
-    setTimeout(() => {
-      const links = Array.from(document.querySelectorAll('aside a[href]')).slice(0, 6);
-      links.forEach((a, idx) => {
-        setTimeout(() => prefetch(a.getAttribute('href')), idx * 150);
-      });
-    }, 400);
-  });
 })();

@@ -6,7 +6,7 @@ const mongoose = require('mongoose');
 const Student = require('../DB/student');
 const Table = require('../DB/table');
 const Subject = require('../DB/subject');
-const { Announcement, Assignment, Grade, Report } = require('../DB/models');
+const { Announcement, Assignment, Grade, Report, Attendance } = require('../DB/models');
 
 const LOCAL_DB_PATH = path.join(__dirname, '..', 'data', 'local-db.json');
 
@@ -276,6 +276,22 @@ function getSeedData() {
         createdAt: new Date().toISOString(),
       },
     ],
+    attendance: [
+      {
+        _id: 'att-1',
+        studentId: '201901116',
+        studentName: 'Sohib Khaled',
+        studentEmail: 'student@parot.edu',
+        subject: 'Programming (1)',
+        sessionDate: new Date().toISOString().slice(0, 10),
+        status: 'Present',
+        method: 'QR-Scan',
+        scannedBy: 'Dr. Ahmed Tawfik',
+        scannedByEmail: 'teacher@parot.edu',
+        location: { lat: 31.2456, lng: 29.9665, accuracyMeters: 15, label: 'Lab C3 - Pharos Campus', distanceMeters: 12 },
+        createdAt: new Date().toISOString(),
+      },
+    ],
   };
 }
 
@@ -302,6 +318,7 @@ function readLocalDb() {
       assignments: parsed.assignments || seed.assignments,
       grades: parsed.grades || seed.grades,
       reports: parsed.reports || seed.reports,
+      attendance: parsed.attendance || seed.attendance,
     };
     return localDbCache;
   } catch (err) {
@@ -364,6 +381,9 @@ async function seedMongoIfEmpty() {
   if ((await Report.countDocuments()) === 0) {
     await Report.insertMany(seed.reports.map(({ _id, ...rest }) => rest));
   }
+  if ((await Attendance.countDocuments()) === 0) {
+    await Attendance.insertMany(seed.attendance.map(({ _id, ...rest }) => rest));
+  }
 }
 
 async function initDatabase() {
@@ -391,9 +411,9 @@ async function initDatabase() {
 
   try {
     await mongoose.connect(process.env.DB_KEY, {
-      serverSelectionTimeoutMS: 4500,
-      connectTimeoutMS: 4500,
-      socketTimeoutMS: 10000,
+      serverSelectionTimeoutMS: 2500,
+      connectTimeoutMS: 2500,
+      socketTimeoutMS: 8000,
     });
     dbConnected = true;
     storageMode = 'mongodb';
@@ -915,6 +935,148 @@ async function updateReportStatus(id, status) {
   return db.reports[idx];
 }
 
+// --- Attendance ---
+async function getAttendanceRecords(user, filters = {}) {
+  const isStaff = user && (user.userType === 'teacher' || user.userType === 'admin');
+  const subjectFilter = filters.subject ? String(filters.subject).trim().toLowerCase() : '';
+  const dateFilter = filters.sessionDate ? String(filters.sessionDate).trim() : '';
+
+  let list = [];
+  if (isMongoReady()) {
+    const query = {};
+    if (!isStaff && user?.email) query.studentEmail = user.email.toLowerCase();
+    if (dateFilter) query.sessionDate = dateFilter;
+    list = await Attendance.find(query).sort({ createdAt: -1 }).lean();
+  } else {
+    const db = readLocalDb();
+    list = [...(db.attendance || [])];
+    if (!isStaff && user?.email) {
+      list = list.filter((a) => (a.studentEmail || '').toLowerCase() === user.email.toLowerCase());
+    }
+    if (dateFilter) {
+      list = list.filter((a) => a.sessionDate === dateFilter);
+    }
+    list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  }
+
+  if (subjectFilter && subjectFilter !== 'all') {
+    list = list.filter((a) => (a.subject || '').toLowerCase() === subjectFilter);
+  }
+  return list;
+}
+
+async function markAttendance({
+  studentId,
+  studentName,
+  studentEmail,
+  subject,
+  sessionDate,
+  status = 'Present',
+  method = 'QR-Scan',
+  scannedBy,
+  scannedByEmail,
+  location = {},
+}) {
+  const cleanDate = String(sessionDate || new Date().toISOString().slice(0, 10)).trim();
+  const cleanSubject = String(subject || 'General Lecture').trim();
+  const cleanEmail = String(studentEmail || '').trim().toLowerCase();
+  const cleanId = String(studentId || '').trim();
+  const validStatus = ['Present', 'Late', 'Excused', 'Absent'].includes(status) ? status : 'Present';
+
+  const locObj = {
+    lat: location.lat !== undefined && location.lat !== null && location.lat !== '' ? Number(location.lat) : null,
+    lng: location.lng !== undefined && location.lng !== null && location.lng !== '' ? Number(location.lng) : null,
+    accuracyMeters:
+      location.accuracyMeters !== undefined && location.accuracyMeters !== null && location.accuracyMeters !== ''
+        ? Math.round(Number(location.accuracyMeters))
+        : null,
+    label: String(location.label || '').trim(),
+    distanceMeters:
+      location.distanceMeters !== undefined && location.distanceMeters !== null && location.distanceMeters !== ''
+        ? Math.round(Number(location.distanceMeters))
+        : null,
+  };
+
+  if (isMongoReady()) {
+    const existing = await Attendance.findOne({
+      studentEmail: cleanEmail,
+      subject: cleanSubject,
+      sessionDate: cleanDate,
+    });
+    if (existing) {
+      existing.status = validStatus;
+      existing.method = method;
+      existing.scannedBy = scannedBy || existing.scannedBy;
+      existing.scannedByEmail = scannedByEmail || existing.scannedByEmail;
+      if (locObj.lat !== null || locObj.label) existing.location = locObj;
+      await existing.save();
+      return { record: existing.toObject(), alreadyMarked: true };
+    }
+    const created = await Attendance.create({
+      studentId: cleanId,
+      studentName: String(studentName || cleanEmail).trim(),
+      studentEmail: cleanEmail,
+      subject: cleanSubject,
+      sessionDate: cleanDate,
+      status: validStatus,
+      method,
+      scannedBy: scannedBy || 'Instructor',
+      scannedByEmail: scannedByEmail || '',
+      location: locObj,
+    });
+    return { record: created.toObject(), alreadyMarked: false };
+  }
+
+  const db = readLocalDb();
+  db.attendance = db.attendance || [];
+  const existingIdx = db.attendance.findIndex(
+    (a) =>
+      ((a.studentEmail || '').toLowerCase() === cleanEmail || String(a.studentId) === cleanId) &&
+      (a.subject || '').toLowerCase() === cleanSubject.toLowerCase() &&
+      a.sessionDate === cleanDate
+  );
+
+  if (existingIdx !== -1) {
+    db.attendance[existingIdx].status = validStatus;
+    db.attendance[existingIdx].method = method;
+    db.attendance[existingIdx].scannedBy = scannedBy || db.attendance[existingIdx].scannedBy;
+    db.attendance[existingIdx].scannedByEmail = scannedByEmail || db.attendance[existingIdx].scannedByEmail;
+    if (locObj.lat !== null || locObj.label) db.attendance[existingIdx].location = locObj;
+    db.attendance[existingIdx].createdAt = new Date().toISOString();
+    writeLocalDb(db);
+    return { record: db.attendance[existingIdx], alreadyMarked: true };
+  }
+
+  const item = {
+    _id: genId('att'),
+    studentId: cleanId,
+    studentName: String(studentName || cleanEmail).trim(),
+    studentEmail: cleanEmail,
+    subject: cleanSubject,
+    sessionDate: cleanDate,
+    status: validStatus,
+    method,
+    scannedBy: scannedBy || 'Instructor',
+    scannedByEmail: scannedByEmail || '',
+    location: locObj,
+    createdAt: new Date().toISOString(),
+  };
+  db.attendance.unshift(item);
+  writeLocalDb(db);
+  return { record: item, alreadyMarked: false };
+}
+
+async function deleteAttendanceRecord(id) {
+  if (isMongoReady()) {
+    await Attendance.findByIdAndDelete(id);
+    return true;
+  }
+  const db = readLocalDb();
+  db.attendance = (db.attendance || []).filter((a) => String(a._id) !== String(id));
+  writeLocalDb(db);
+  return true;
+}
+
 module.exports = {
   initDatabase,
   getStorageStatus,
@@ -945,5 +1107,8 @@ module.exports = {
   getReports,
   createReport,
   updateReportStatus,
+  getAttendanceRecords,
+  markAttendance,
+  deleteAttendanceRecord,
   sanitizeUser,
 };

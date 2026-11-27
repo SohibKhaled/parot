@@ -6,28 +6,28 @@
   </head>
   <body>
     <div
-      class="flex h-screen bg-gray-50 dark:bg-purple-900"
+      class="flex h-screen overflow-hidden bg-gray-50 dark:bg-purple-900"
       :class="{ 'overflow-hidden': isSideMenuOpen }"
     >
       <% const activePage = 'admin'; %>
       <%- include('partials/sidebar') %>
 
-      <div class="flex flex-col flex-1 w-full">
+      <div class="flex flex-col flex-1 w-full min-w-0">
         <%- include('partials/header') %>
 
-        <main id="parot-main" class="h-full overflow-y-auto p-6">
-          <div class="container mx-auto max-w-6xl space-y-6 pb-8">
+        <main id="parot-main" class="h-full overflow-y-auto p-4 sm:p-6">
+          <div class="container mx-auto max-w-6xl space-y-6 pb-8 min-w-0">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 class="text-2xl font-semibold text-gray-700 dark:text-gray-200">Admin & Render Keep-Alive</h2>
                 <p class="text-xs text-gray-500 dark:text-gray-300">Manage users, roles, storage mode, and anti-sleep heartbeat</p>
               </div>
-              <button type="button" onclick="parotGo('/register')" class="px-4 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg">
+              <button type="button" onclick="parotGo('/register')" class="self-start sm:self-auto px-4 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg">
                 + New Account
               </button>
             </div>
 
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="grid gap-4 grid-cols-2 lg:grid-cols-4">
               <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
                 <p class="text-xs text-gray-400">Keep-Alive Status</p>
                 <p class="text-lg font-bold text-emerald-600 mt-1"><%= keepAlive.enabled ? 'ACTIVE' : 'DISABLED' %></p>
@@ -46,15 +46,38 @@
               <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
                 <p class="text-xs text-gray-400">Storage Engine</p>
                 <p class="text-lg font-bold text-blue-600 dark:text-blue-300 mt-1 uppercase"><%= storage.mode %></p>
-                <p class="text-[11px] text-gray-500 mt-0.5">MongoDB: <%= storage.mongoConnected ? 'Connected' : 'Fallback Active' %></p>
+                <p class="text-[11px] text-gray-500 mt-0.5">MongoDB: <%= storage.mongoConnected ? 'Connected' : 'Fallback' %></p>
               </div>
             </div>
 
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden min-w-0">
               <div class="p-4 border-b border-gray-200 dark:border-gray-700">
                 <h3 class="text-base font-semibold text-gray-800 dark:text-white">Registered Users (<%= users.length %>)</h3>
               </div>
-              <div class="overflow-x-auto">
+
+              <!-- Mobile User Cards -->
+              <div class="md:hidden divide-y divide-gray-200 dark:divide-gray-700">
+                <% users.forEach(u => { %>
+                <div class="p-4 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="font-semibold text-gray-900 dark:text-white text-sm"><%= u.name %></span>
+                    <span class="px-2 py-0.5 text-xs font-bold rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200 uppercase"><%= u.userType %></span>
+                  </div>
+                  <p class="text-xs text-gray-500 dark:text-gray-300"><%= u.email %> · ID: <%= u.id %></p>
+                  <form action="/admin/users/<%= u._id %>/role" method="post" class="flex items-center gap-2">
+                    <select name="userType" class="px-2 py-1 text-xs rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white">
+                      <option value="student" <%= u.userType === 'student' ? 'selected' : '' %>>student</option>
+                      <option value="teacher" <%= u.userType === 'teacher' ? 'selected' : '' %>>teacher</option>
+                      <option value="admin" <%= u.userType === 'admin' ? 'selected' : '' %>>admin</option>
+                    </select>
+                    <button type="submit" class="px-3 py-1 text-xs font-semibold text-white bg-purple-600 rounded">Save Role</button>
+                  </form>
+                </div>
+                <% }) %>
+              </div>
+
+              <!-- Desktop Table -->
+              <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-sm text-left">
                   <thead class="bg-gray-50 dark:bg-gray-700 text-xs uppercase text-gray-600 dark:text-gray-200">
                     <tr>

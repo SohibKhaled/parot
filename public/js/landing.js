@@ -59,6 +59,7 @@
     }
   }
 
+  window.__parotCleanup = stopCurrentStream;
   refreshPreview();
 
   function generateRoomCode() {

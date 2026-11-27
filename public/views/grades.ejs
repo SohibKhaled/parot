@@ -6,17 +6,17 @@
   </head>
   <body>
     <div
-      class="flex h-screen bg-gray-50 dark:bg-purple-900"
+      class="flex h-screen overflow-hidden bg-gray-50 dark:bg-purple-900"
       :class="{ 'overflow-hidden': isSideMenuOpen }"
     >
       <% const activePage = 'grades'; %>
       <%- include('partials/sidebar') %>
 
-      <div class="flex flex-col flex-1 w-full">
+      <div class="flex flex-col flex-1 w-full min-w-0">
         <%- include('partials/header') %>
 
         <main id="parot-main" class="h-full overflow-y-auto">
-          <div class="container px-6 mx-auto grid">
+          <div class="container px-4 sm:px-6 mx-auto min-w-0 pb-10">
             <h2 class="my-6 text-2xl font-semibold text-gray-700 dark:text-gray-200">
               Grades
             </h2>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html :class="{ 'theme-dark': dark }" x-data="data()" lang="en">
+  <head>
+    <% const pageTitle = 'PAROT QR Verification & Location'; %>
+    <%- include('partials/head') %>
+  </head>
+  <body class="min-h-screen bg-blue-200 dark:bg-purple-900 p-4 sm:p-6 flex items-center justify-center">
+    <div class="w-full max-w-lg bg-white dark:bg-gray-800 rounded-lg shadow-xl overflow-hidden border border-gray-200 dark:border-gray-700">
+      <div class="bg-purple-600 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <img src="/PLogo.png" alt="PAROT" class="w-7 h-7 rounded bg-white p-0.5" />
+          <span class="font-bold text-lg">PAROT Attendance Scan</span>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded-full bg-purple-800 font-semibold">Read-Only Verify</span>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <% if (typeof notice !== 'undefined' && notice) { %>
+        <div class="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-900/40 border border-emerald-200 dark:border-emerald-700 text-sm text-emerald-700 dark:text-emerald-200">
+          <%= notice %>
+        </div>
+        <% } %>
+
+        <% if (!verifiedStudent) { %>
+        <div class="p-5 rounded-lg bg-red-50 dark:bg-red-900/40 border border-red-200 dark:border-red-700 text-center space-y-2">
+          <p class="font-bold text-red-700 dark:text-red-200">Invalid or Expired QR Code</p>
+          <p class="text-xs text-red-600 dark:text-red-300">Ask the student to open their Dashboard or Attendance QR Pass and show a valid PAROT QR code.</p>
+          <a href="/login" class="inline-block mt-2 px-4 py-2 text-xs font-semibold bg-purple-600 text-white rounded-lg">Open PAROT Sign In</a>
+        </div>
+        <% } else { %>
+        <!-- Verified Student Card (NO Account Login Access Granted!) -->
+        <div class="flex items-center gap-4 p-4 rounded-lg bg-purple-50 dark:bg-purple-900/40 border border-purple-200 dark:border-purple-700">
+          <img src="<%= verifiedStudent.avatar || '/sohib.jpeg' %>" alt="<%= verifiedStudent.name %>" class="w-16 h-16 rounded-full object-cover border-2 border-purple-500 flex-shrink-0" />
+          <div class="min-w-0">
+            <span class="inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200 mb-1">
+              ✓ Verified PAROT Student
+            </span>
+            <h1 class="text-lg font-bold text-gray-900 dark:text-white truncate"><%= verifiedStudent.name %></h1>
+            <p class="text-xs text-gray-600 dark:text-gray-300">ID: <strong><%= verifiedStudent.id %></strong> · <%= verifiedStudent.department %></p>
+            <p class="text-xs text-gray-500 dark:text-gray-400"><%= verifiedStudent.university %></p>
+          </div>
+        </div>
+
+        <!-- Live Scanner GPS Location Box -->
+        <div class="p-4 rounded-lg bg-gray-50 dark:bg-gray-700/60 border border-gray-200 dark:border-gray-600 space-y-2">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold uppercase text-gray-600 dark:text-gray-300">📍 Scan GPS Location</p>
+            <button type="button" onclick="captureScanLocation()" class="text-xs font-semibold text-purple-600 dark:text-purple-300 hover:underline">
+              Refresh GPS
+            </button>
+          </div>
+          <p id="locStatus" class="text-xs text-gray-700 dark:text-gray-200">Requesting current GPS coordinates...</p>
+          <a id="mapLink" href="#" target="_blank" class="hidden inline-block text-xs font-semibold text-blue-600 dark:text-blue-300 hover:underline">
+            View Exact Location on Maps →
+          </a>
+        </div>
+
+        <% if (viewer && (viewer.userType === 'teacher' || viewer.userType === 'admin')) { %>
+        <!-- Instructor Check-in Form -->
+        <form action="/attendance/mark" method="post" class="space-y-4 pt-2 border-t border-gray-200 dark:border-gray-700">
+          <input type="hidden" name="token" value="<%= token %>" />
+          <input type="hidden" name="method" value="QR-Scan" />
+          <input type="hidden" name="lat" id="formLat" />
+          <input type="hidden" name="lng" id="formLng" />
+          <input type="hidden" name="accuracyMeters" id="formAcc" />
+          <input type="hidden" name="locationLabel" id="formLabel" />
+          <input type="hidden" name="redirectTo" value="/attendance/scan?token=<%= encodeURIComponent(token) %>" />
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Select Class / Lecture</label>
+            <select name="subject" class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white">
+              <% (subjects || []).forEach(s => { %>
+              <option value="<%= s.name %>"><%= s.name %> (<%= s.code %>)</option>
+              <% }) %>
+              <option value="General Lecture">General Lecture</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Date</label>
+              <input type="date" name="sessionDate" value="<%= todayDate %>" class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Status</label>
+              <select name="status" class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white">
+                <option value="Present">Present</option>
+                <option value="Late">Late</option>
+                <option value="Excused">Excused</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 px-4 text-sm font-bold text-white bg-purple-600 hover:bg-purple-700 rounded-lg shadow">
+            ✓ Confirm Student Attendance & Save Location
+          </button>
+        </form>
+        <% } else { %>
+        <div class="p-4 rounded-lg bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700 text-xs text-amber-800 dark:text-amber-200 space-y-2">
+          <p><strong>Security Protected:</strong> Scanning this QR code verifies the student's ID and captures location only — it never grants access to their account.</p>
+          <p>Are you the course instructor? Sign in to confirm attendance for this student.</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <a href="/login" class="px-3 py-1.5 rounded bg-purple-600 text-white font-semibold">Teacher Sign In</a>
+            <% if (viewer) { %>
+            <a href="/attendance" class="px-3 py-1.5 rounded bg-white dark:bg-gray-800 text-purple-700 dark:text-purple-300 font-semibold border border-purple-200">My Attendance Log</a>
+            <% } %>
+          </div>
+        </div>
+        <% } %>
+        <% } %>
+      </div>
+    </div>
+
+    <script>
+      function captureScanLocation() {
+        const statusEl = document.getElementById('locStatus');
+        const mapEl = document.getElementById('mapLink');
+        if (!navigator.geolocation) {
+          if (statusEl) statusEl.textContent = 'Geolocation unavailable on this device.';
+          return;
+        }
+        if (statusEl) statusEl.textContent = 'Capturing GPS coordinates...';
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            const acc = Math.round(pos.coords.accuracy || 0);
+            if (statusEl) statusEl.textContent = 'Lat: ' + lat.toFixed(5) + ', Lng: ' + lng.toFixed(5) + ' (±' + acc + 'm)';
+            if (mapEl) {
+              mapEl.href = 'https://www.google.com/maps?q=' + lat + ',' + lng;
+              mapEl.classList.remove('hidden');
+            }
+            const fLat = document.getElementById('formLat');
+            const fLng = document.getElementById('formLng');
+            const fAcc = document.getElementById('formAcc');
+            const fLbl = document.getElementById('formLabel');
+            if (fLat) fLat.value = lat;
+            if (fLng) fLng.value = lng;
+            if (fAcc) fAcc.value = acc;
+            if (fLbl) fLbl.value = 'QR Scan GPS (' + lat.toFixed(4) + ', ' + lng.toFixed(4) + ')';
+          },
+          function () {
+            if (statusEl) statusEl.textContent = 'Location permission denied or unavailable. Attendance still works without GPS.';
+          },
+          { enableHighAccuracy: true, timeout: 6000, maximumAge: 15000 }
+        );
+      }
+      captureScanLocation();
+    </script>
+  </body>
+</html>

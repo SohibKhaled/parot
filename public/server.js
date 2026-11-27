@@ -16,6 +16,7 @@ require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const dataStore = require('./services/dataStore');
 const aiService = require('./services/aiService');
+const { signStudentToken, verifyStudentToken, calcDistanceMeters } = require('./services/qrToken');
 const { startKeepAlive, getKeepAliveStatus } = require('./services/keepAlive');
 
 const app = express();
@@ -85,16 +86,22 @@ app.use(
   })
 );
 
-// Inject template locals safely on dynamic page requests
+let cachedAnnCount = { val: 3, ts: 0 };
+
+// Inject template locals safely on HTML requests only
 app.use(async (req, res, next) => {
   res.locals.user = req.session?.user || null;
   res.locals.currentPath = req.path;
-  try {
-    const anns = await dataStore.getAnnouncements();
-    res.locals.announcementsCount = anns.length;
-  } catch (e) {
-    res.locals.announcementsCount = 0;
+  if (req.path.startsWith('/api/') || req.path === '/qr' || req.path === '/health' || req.path === '/ping') {
+    return next();
   }
+  if (Date.now() - cachedAnnCount.ts > 10000) {
+    try {
+      const anns = await dataStore.getAnnouncements();
+      cachedAnnCount = { val: anns.length, ts: Date.now() };
+    } catch (e) {}
+  }
+  res.locals.announcementsCount = cachedAnnCount.val;
   next();
 });
 
@@ -177,7 +184,7 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'landing.html'));
 });
 
-app.get('/Payment', (req, res) => {
+app.get(['/Payment', '/payment'], (req, res) => {
   res.sendFile(path.join(__dirname, 'Payment.html'));
 });
 
@@ -367,28 +374,33 @@ app.get('/logout', (req, res) => {
 // =========================================================
 app.get('/dashboard', isLoggedIn, async (req, res) => {
   try {
-    const [table, subjects, assignments, grades, announcements] = await Promise.all([
+    const [table, subjects, assignments, grades, announcements, attendance] = await Promise.all([
       dataStore.getTable(),
       dataStore.getSubjects(),
       dataStore.getAssignments(),
       dataStore.getGrades(req.session.user),
       dataStore.getAnnouncements(),
+      dataStore.getAttendanceRecords(req.session.user),
     ]);
 
     const totalScore = grades.reduce((s, g) => s + Number(g.score || 0), 0);
     const totalMax = grades.reduce((s, g) => s + Number(g.maxScore || 100), 0);
     const avgPercent = totalMax > 0 ? Math.round((totalScore / totalMax) * 100) : 90;
+    const presentCount = attendance.filter((a) => a.status === 'Present' || a.status === 'Late').length;
 
     res.render('index', {
       user: req.session.user,
       table,
       grades,
       announcements,
+      attendance,
+      qrToken: signStudentToken(req.session.user),
       stats: {
         subjectsCount: subjects.length,
         assignmentsCount: assignments.length,
         avgPercent,
         announcementsCount: announcements.length,
+        attendanceCount: presentCount,
       },
     });
   } catch (err) {
@@ -402,11 +414,12 @@ const qrCache = new Map();
 app.get('/qr', isLoggedIn, async (req, res) => {
   try {
     const u = req.session.user;
+    const token = signStudentToken(u);
     const baseUrl = `${req.protocol}://${req.get('host')}`;
-    const payload = `${baseUrl}/profile?uid=${encodeURIComponent(u.id)}`;
+    const payload = `${baseUrl}/attendance/scan?token=${encodeURIComponent(token)}`;
     let buf = qrCache.get(payload);
     if (!buf) {
-      buf = await qr.toBuffer(payload, { width: 220, margin: 1 });
+      buf = await qr.toBuffer(payload, { width: 240, margin: 1 });
       if (qrCache.size > 500) qrCache.clear();
       qrCache.set(payload, buf);
     }
@@ -649,6 +662,7 @@ app.post('/announcements', isLoggedIn, isStaff, async (req, res) => {
       authorName: req.session.user.name,
       authorRole: req.session.user.userType,
     });
+    cachedAnnCount.ts = 0;
   } catch (err) {
     console.error('[Announcements] Create error:', err.message);
   }
@@ -657,6 +671,7 @@ app.post('/announcements', isLoggedIn, isStaff, async (req, res) => {
 
 app.post('/announcements/:id/delete', isLoggedIn, isStaff, async (req, res) => {
   await dataStore.deleteAnnouncement(req.params.id);
+  cachedAnnCount.ts = 0;
   res.redirect('/Announcement');
 });
 
@@ -689,11 +704,14 @@ app.post('/reports/:id/status', isLoggedIn, isStaff, async (req, res) => {
   res.redirect('/Report');
 });
 
-app.get('/profile', isLoggedIn, (req, res) => {
+app.get('/profile', isLoggedIn, async (req, res) => {
   const clientIp = requestIp.getClientIp(req);
   if (clientIp) console.log('[Profile] Visit IP:', clientIp);
+  const attendance = await dataStore.getAttendanceRecords(req.session.user);
   res.render('profile', {
     user: req.session.user,
+    qrToken: signStudentToken(req.session.user),
+    attendanceCount: attendance.length,
     notice: req.query.notice || null,
   });
 });
@@ -711,6 +729,187 @@ app.post('/profile', isLoggedIn, async (req, res) => {
   } catch (err) {
     return res.redirect('/profile');
   }
+});
+
+// =========================================================
+// Smart Attendance, Mobile Camera QR Scanner & GPS Location
+// =========================================================
+app.get('/attendance', isLoggedIn, async (req, res) => {
+  try {
+    const selectedSubject = String(req.query.subject || '').trim();
+    const todayDate = String(req.query.date || new Date().toISOString().slice(0, 10)).trim();
+    const [subjects, users, records] = await Promise.all([
+      dataStore.getSubjects(),
+      req.session.user.userType === 'student' ? Promise.resolve([]) : dataStore.listUsers(),
+      dataStore.getAttendanceRecords(req.session.user, {
+        subject: selectedSubject || undefined,
+      }),
+    ]);
+
+    const students = users.filter((u) => u.userType === 'student');
+    res.render('attendance', {
+      user: req.session.user,
+      subjects,
+      students,
+      records,
+      selectedSubject,
+      todayDate,
+      qrToken: signStudentToken(req.session.user),
+      notice: req.query.notice || null,
+    });
+  } catch (err) {
+    console.error('[Attendance] Render error:', err);
+    res.status(500).send('Unable to load attendance.');
+  }
+});
+
+// Safe QR scan landing route (NEVER authenticates scanner into the student account!)
+app.get('/attendance/scan', async (req, res) => {
+  try {
+    const rawToken = String(req.query.token || '').trim();
+    const decoded = verifyStudentToken(rawToken);
+    let verifiedStudent = null;
+
+    if (decoded) {
+      const dbUser = (await dataStore.findUserByEmail(decoded.email)) || (await dataStore.findUserById(decoded.uid));
+      verifiedStudent = dbUser
+        ? {
+            id: dbUser.id,
+            name: dbUser.name,
+            email: dbUser.email,
+            department: dbUser.department || 'Computer Science',
+            university: dbUser.university || 'Pharos University',
+            avatar: dbUser.avatar || '/sohib.jpeg',
+            userType: dbUser.userType || 'student',
+          }
+        : {
+            id: decoded.uid,
+            name: decoded.name,
+            email: decoded.email,
+            department: 'Computer Science',
+            university: 'Pharos University',
+            avatar: '/sohib.jpeg',
+            userType: 'student',
+          };
+    }
+
+    const subjects = await dataStore.getSubjects();
+    res.render('qr-scan', {
+      viewer: req.session?.user || null,
+      verifiedStudent,
+      token: rawToken,
+      subjects,
+      todayDate: new Date().toISOString().slice(0, 10),
+      notice: req.query.notice || null,
+    });
+  } catch (err) {
+    res.status(400).render('qr-scan', {
+      viewer: req.session?.user || null,
+      verifiedStudent: null,
+      token: '',
+      subjects: [],
+      todayDate: new Date().toISOString().slice(0, 10),
+      notice: null,
+    });
+  }
+});
+
+async function resolveStudentFromRequest(body) {
+  if (body.token) {
+    const decoded = verifyStudentToken(body.token);
+    if (decoded) {
+      const dbUser = (await dataStore.findUserByEmail(decoded.email)) || (await dataStore.findUserById(decoded.uid));
+      return dbUser || { id: decoded.uid, name: decoded.name, email: decoded.email };
+    }
+  }
+  if (body.studentId) {
+    const byId = await dataStore.findUserById(String(body.studentId).trim());
+    if (byId) return byId;
+  }
+  if (body.studentEmail) {
+    const byEmail = await dataStore.findUserByEmail(String(body.studentEmail).trim());
+    if (byEmail) return byEmail;
+  }
+  return null;
+}
+
+app.post('/api/attendance/mark', isLoggedIn, isStaff, async (req, res) => {
+  try {
+    const targetStudent = await resolveStudentFromRequest(req.body || {});
+    if (!targetStudent) {
+      return res.status(404).json({ ok: false, error: 'Invalid QR code or student ID not found.' });
+    }
+
+    const lat = req.body.lat !== undefined && req.body.lat !== null && req.body.lat !== '' ? Number(req.body.lat) : null;
+    const lng = req.body.lng !== undefined && req.body.lng !== null && req.body.lng !== '' ? Number(req.body.lng) : null;
+    const tLat = req.body.teacherLat !== undefined && req.body.teacherLat !== null && req.body.teacherLat !== '' ? Number(req.body.teacherLat) : null;
+    const tLng = req.body.teacherLng !== undefined && req.body.teacherLng !== null && req.body.teacherLng !== '' ? Number(req.body.teacherLng) : null;
+
+    const distanceMeters = calcDistanceMeters(lat, lng, tLat, tLng);
+
+    const result = await dataStore.markAttendance({
+      studentId: targetStudent.id,
+      studentName: targetStudent.name,
+      studentEmail: targetStudent.email,
+      subject: req.body.subject || 'Programming (1)',
+      sessionDate: req.body.sessionDate || new Date().toISOString().slice(0, 10),
+      status: req.body.status || 'Present',
+      method: req.body.method || 'QR-Scan',
+      scannedBy: req.session.user.name,
+      scannedByEmail: req.session.user.email,
+      location: {
+        lat,
+        lng,
+        accuracyMeters: req.body.accuracyMeters || null,
+        label:
+          req.body.locationLabel ||
+          (lat !== null && lng !== null ? `GPS (${lat.toFixed(4)}, ${lng.toFixed(4)})` : 'Classroom Check-in'),
+        distanceMeters,
+      },
+    });
+
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/attendance/mark', isLoggedIn, isStaff, async (req, res) => {
+  try {
+    const targetStudent = await resolveStudentFromRequest(req.body || {});
+    if (!targetStudent) {
+      return res.redirect('/attendance?notice=' + encodeURIComponent('Student not found or QR token invalid.'));
+    }
+    const lat = req.body.lat ? Number(req.body.lat) : null;
+    const lng = req.body.lng ? Number(req.body.lng) : null;
+    await dataStore.markAttendance({
+      studentId: targetStudent.id,
+      studentName: targetStudent.name,
+      studentEmail: targetStudent.email,
+      subject: req.body.subject || 'Programming (1)',
+      sessionDate: req.body.sessionDate || new Date().toISOString().slice(0, 10),
+      status: req.body.status || 'Present',
+      method: req.body.method || 'Manual',
+      scannedBy: req.session.user.name,
+      scannedByEmail: req.session.user.email,
+      location: {
+        lat,
+        lng,
+        accuracyMeters: req.body.accuracyMeters || null,
+        label: req.body.locationLabel || (lat && lng ? `GPS (${lat.toFixed(4)}, ${lng.toFixed(4)})` : 'Manual Check-in'),
+      },
+    });
+    const backTo = req.body.redirectTo || `/attendance?subject=${encodeURIComponent(req.body.subject || '')}`;
+    const sep = backTo.includes('?') ? '&' : '?';
+    return res.redirect(`${backTo}${sep}notice=${encodeURIComponent(`Marked ${targetStudent.name} as ${req.body.status || 'Present'}!`)}`);
+  } catch (err) {
+    return res.redirect('/attendance');
+  }
+});
+
+app.post('/attendance/:id/delete', isLoggedIn, isStaff, async (req, res) => {
+  await dataStore.deleteAttendanceRecord(req.params.id);
+  res.redirect('/attendance');
 });
 
 app.get('/admin/users', isLoggedIn, isAdmin, async (req, res) => {

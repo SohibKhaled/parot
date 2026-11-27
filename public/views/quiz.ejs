@@ -6,41 +6,48 @@
   </head>
   <body>
     <div
-      class="flex h-screen bg-gray-50 dark:bg-purple-900"
+      class="flex h-screen overflow-hidden bg-gray-50 dark:bg-purple-900"
       :class="{ 'overflow-hidden': isSideMenuOpen }"
     >
       <% const activePage = 'quiz'; %>
       <%- include('partials/sidebar') %>
 
-      <div class="flex flex-col flex-1 w-full">
+      <div class="flex flex-col flex-1 w-full min-w-0">
         <%- include('partials/header') %>
 
-        <main id="parot-main" class="h-full overflow-y-auto bg-gray-200 dark:bg-purple-800 p-6">
-          <div class="container mx-auto max-w-3xl space-y-6">
-            <div class="flex items-center justify-between">
-              <h2 class="text-2xl font-semibold text-gray-800 dark:text-white">Quiz</h2>
-              <span class="px-3 py-1 rounded-full bg-white dark:bg-gray-800 text-purple-700 dark:text-purple-200 text-xs font-bold shadow">
-                Question <span id="qCounter">1</span> / 10
-              </span>
+        <main id="parot-main" class="h-full overflow-y-auto bg-gray-200 dark:bg-purple-800 p-4 sm:p-6">
+          <div class="container mx-auto max-w-3xl space-y-5 min-w-0 pb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h2 class="text-2xl font-semibold text-gray-800 dark:text-white">Interactive Quiz</h2>
+              <div class="flex items-center gap-2">
+                <select id="quizTrack" onchange="parotQuiz.switchTrack(this.value)" class="px-3 py-1.5 text-xs font-semibold rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-800 dark:text-white">
+                  <option value="web">Web & Coding Fundamentals</option>
+                  <option value="algo">Algorithms & Data Structures</option>
+                  <option value="math">Databases & Math Logic</option>
+                </select>
+                <span class="px-3 py-1 rounded-full bg-white dark:bg-gray-800 text-purple-700 dark:text-purple-200 text-xs font-bold shadow flex-shrink-0">
+                  <span id="qCounter">1</span> / <span id="qTotal">6</span>
+                </span>
+              </div>
             </div>
 
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 sm:p-8">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-5 sm:p-8">
               <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mb-6">
-                <div id="quizProgress" class="bg-purple-600 h-2 rounded-full transition-all duration-300" style="width: 10%"></div>
+                <div id="quizProgress" class="bg-purple-600 h-2 rounded-full transition-all duration-300" style="width: 16%"></div>
               </div>
 
               <form id="quizForm" class="space-y-6">
                 <div id="questionContainer" class="space-y-4"></div>
 
-                <div class="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
-                  <button type="button" id="prevBtn" onclick="parotQuiz.prev()" class="px-4 py-2 text-sm font-semibold rounded border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-gray-200 dark:border-gray-700">
+                  <button type="button" id="prevBtn" onclick="parotQuiz.prev()" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
                     ← Previous
                   </button>
                   <div class="flex gap-2">
-                    <button type="button" id="nextBtn" onclick="parotQuiz.next()" class="px-5 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded">
+                    <button type="button" id="nextBtn" onclick="parotQuiz.next()" class="px-4 sm:px-5 py-2 text-xs sm:text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded">
                       Next →
                     </button>
-                    <button type="button" id="submitBtn" onclick="parotQuiz.submit()" class="px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded">
+                    <button type="button" id="submitBtn" onclick="parotQuiz.submit()" class="px-4 sm:px-5 py-2 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded">
                       Submit Quiz
                     </button>
                   </div>
@@ -57,7 +64,7 @@
 
                 <div id="reviewList" class="space-y-2 text-sm"></div>
 
-                <div class="flex justify-center gap-3 pt-2">
+                <div class="flex flex-wrap justify-center gap-3 pt-2">
                   <button type="button" onclick="parotQuiz.restart()" class="px-5 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded">
                     Retake Quiz
                   </button>
@@ -71,28 +78,54 @@
 
           <script>
             (function () {
-              const questionsData = [
-                { id: 'q1', q: '1. What does HTML stand for?', options: { a: 'Hyper Text Markup Language', b: 'Hyper Transfer Markup Language', c: 'Hyperlink and Text Markup Language', d: 'Hyper Tool Multi-language' }, correct: 'a', explain: 'HTML stands for Hyper Text Markup Language.' },
-                { id: 'q2', q: '2. What does CSS stand for?', options: { a: 'Cascading Style Sheets', b: 'Computer Style Sheet', c: 'Colorful Style Sheet', d: 'Creative Style Sheet' }, correct: 'a', explain: 'CSS stands for Cascading Style Sheets.' },
-                { id: 'q3', q: '3. What is the primary purpose of HTML?', options: { a: 'To define the structure and content of web pages', b: 'To manage database transactions', c: 'To style animations only', d: 'To compile binary executables' }, correct: 'a', explain: 'HTML defines the structure and elements of a web document.' },
-                { id: 'q4', q: '4. What does JavaScript primarily enable you to do?', options: { a: 'Only change font colors', b: 'Program interactive behavior and dynamic logic', c: 'Replace HTTP servers completely', d: 'Format hard drives' }, correct: 'b', explain: 'JavaScript powers interactivity and dynamic API calls.' },
-                { id: 'q5', q: '5. Which of the following is NOT a programming language?', options: { a: 'Python', b: 'HTML', c: 'Java', d: 'JPEG' }, correct: 'd', explain: 'JPEG is an image format.' },
-                { id: 'q6', q: '6. What is the purpose of a CSS selector?', options: { a: 'To target specific HTML elements for styling', b: 'To connect to MongoDB', c: 'To declare loops', d: 'To compress PNG files' }, correct: 'a', explain: 'CSS selectors match HTML elements for styling.' },
-                { id: 'q7', q: '7. What does the acronym API stand for?', options: { a: 'Advanced Programming Interface', b: 'Application Programming Interface', c: 'Automated Processing Interface', d: 'Association of Programmers' }, correct: 'b', explain: 'API stands for Application Programming Interface.' },
-                { id: 'q8', q: '8. What is the purpose of the "alt" attribute in an <img> tag?', options: { a: 'Image alignment', b: 'Alternative text for accessibility & fallback', c: 'Image width', d: 'Border color' }, correct: 'b', explain: 'alt provides accessible fallback descriptions.' },
-                { id: 'q9', q: '9. In JavaScript, what does "typeof" do?', options: { a: 'Checks if a loop ended', b: 'Returns a string indicating the type of a value', c: 'Concatenates arrays', d: 'Parses JSON' }, correct: 'b', explain: 'typeof returns the operand type.' },
-                { id: 'q10', q: '10. What does "padding" do in CSS?', options: { a: 'Sets background color', b: 'Sets element width', c: 'Adds inner space inside the border around content', d: 'Hides an element' }, correct: 'c', explain: 'Padding creates inner spacing around content.' },
-              ];
+              const tracks = {
+                web: {
+                  title: 'Web & Coding Fundamentals Quiz',
+                  items: [
+                    { id: 'w1', q: '1. What does HTML stand for?', options: { a: 'Hyper Text Markup Language', b: 'Hyper Transfer Markup Language', c: 'Hyperlink and Text Markup Language', d: 'Hyper Tool Multi-language' }, correct: 'a', explain: 'HTML stands for Hyper Text Markup Language.' },
+                    { id: 'w2', q: '2. What does CSS stand for?', options: { a: 'Cascading Style Sheets', b: 'Computer Style Sheet', c: 'Colorful Style Sheet', d: 'Creative Style Sheet' }, correct: 'a', explain: 'CSS stands for Cascading Style Sheets.' },
+                    { id: 'w3', q: '3. What does API stand for?', options: { a: 'Advanced Programming Interface', b: 'Application Programming Interface', c: 'Automated Processing Interface', d: 'Association of Programmers' }, correct: 'b', explain: 'API stands for Application Programming Interface.' },
+                    { id: 'w4', q: '4. What does the "padding" CSS property do?', options: { a: 'Sets background color', b: 'Sets element width', c: 'Adds space inside border around content', d: 'Hides an element' }, correct: 'c', explain: 'Padding creates inner spacing around content.' },
+                    { id: 'w5', q: '5. Which HTTP method creates/submits new data?', options: { a: 'GET', b: 'POST', c: 'HEAD', d: 'OPTIONS' }, correct: 'b', explain: 'POST submits payloads to create or update server resources.' },
+                    { id: 'w6', q: '6. Which of the following is an image compression format?', options: { a: 'Python', b: 'HTML', c: 'Java', d: 'JPEG' }, correct: 'd', explain: 'JPEG is an image compression format.' },
+                  ],
+                },
+                algo: {
+                  title: 'Algorithms & Data Structures Quiz',
+                  items: [
+                    { id: 'a1', q: '1. Which order does a Stack follow?', options: { a: 'FIFO', b: 'LIFO', c: 'Random Access', d: 'Sorted Order' }, correct: 'b', explain: 'Stacks are Last-In, First-Out (LIFO).' },
+                    { id: 'a2', q: '2. What is Binary Search time complexity?', options: { a: 'O(n)', b: 'O(n^2)', c: 'O(log n)', d: 'O(1)' }, correct: 'c', explain: 'Binary search halves the search range each step: O(log n).' },
+                    { id: 'a3', q: '3. Which data structure powers Breadth-First Search (BFS)?', options: { a: 'Queue', b: 'Stack', c: 'Heap', d: 'Trie' }, correct: 'a', explain: 'BFS traverses graphs level-by-level using a FIFO Queue.' },
+                    { id: 'a4', q: '4. Average lookup complexity in a Hash Table is:', options: { a: 'O(n)', b: 'O(log n)', c: 'O(1)', d: 'O(n log n)' }, correct: 'c', explain: 'Good hash tables offer O(1) average lookup.' },
+                    { id: 'a5', q: '5. Merge Sort worst-case time complexity is:', options: { a: 'O(n log n)', b: 'O(n^2)', c: 'O(n)', d: 'O(log n)' }, correct: 'a', explain: 'Merge Sort reliably splits and merges in O(n log n).' },
+                    { id: 'a6', q: '6. Recursion uses which implicit structure?', options: { a: 'Call Stack', b: 'Queue', c: 'Hash Set', d: 'Linked Matrix' }, correct: 'a', explain: 'Each recursive call pushes a frame onto the Call Stack.' },
+                  ],
+                },
+                math: {
+                  title: 'Databases & Math Logic Quiz',
+                  items: [
+                    { id: 'm1', q: '1. Which SQL clause filters grouped rows or matches records?', options: { a: 'WHERE', b: 'FROM', c: 'INSERT', d: 'CREATE' }, correct: 'a', explain: 'WHERE filters table rows matching conditions.' },
+                    { id: 'm2', q: '2. To multiply Matrix A (2x3) by B, B must have how many rows?', options: { a: '2', b: '3', c: '6', d: 'Any number' }, correct: 'b', explain: 'Inner dimensions must match: A(m x n) * B(n x p).' },
+                    { id: 'm3', q: '3. MongoDB stores records primarily as:', options: { a: 'CSV rows', b: 'BSON/JSON Documents', c: 'Relational Tables only', d: 'Assembly files' }, correct: 'b', explain: 'MongoDB is a document database storing JSON/BSON documents.' },
+                    { id: 'm4', q: '4. Derivative of x^3 with respect to x is:', options: { a: '3x^2', b: 'x^2', c: '3x', d: 'x^4 / 4' }, correct: 'a', explain: 'By the power rule: d/dx(x^3) = 3x^2.' },
+                    { id: 'm5', q: '5. In Boolean logic, (True AND False) OR True evaluates to:', options: { a: 'False', b: 'True', c: 'Null', d: 'Undefined' }, correct: 'b', explain: 'False OR True equals True.' },
+                    { id: 'm6', q: '6. A Primary Key in a database table must be:', options: { a: 'Null and duplicated', b: 'Unique and Non-Null', c: 'Text only', d: 'Hidden' }, correct: 'b', explain: 'Primary keys uniquely identify every row without nulls.' },
+                  ],
+                },
+              };
 
+              let currentTrack = 'web';
               let currentIdx = 0;
               const userAnswers = {};
 
               function render() {
-                const item = questionsData[currentIdx];
+                const list = tracks[currentTrack].items;
+                const item = list[currentIdx];
                 document.getElementById('qCounter').textContent = String(currentIdx + 1);
-                document.getElementById('quizProgress').style.width = ((currentIdx + 1) / questionsData.length) * 100 + '%';
+                document.getElementById('qTotal').textContent = String(list.length);
+                document.getElementById('quizProgress').style.width = ((currentIdx + 1) / list.length) * 100 + '%';
                 document.getElementById('questionContainer').innerHTML =
-                  '<h3 class="text-lg font-bold text-gray-900 dark:text-white">' + item.q + '</h3>' +
+                  '<h3 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white">' + item.q + '</h3>' +
                   '<div class="space-y-2.5">' +
                   Object.entries(item.options)
                     .map(([k, lbl]) => {
@@ -101,7 +134,7 @@
                         '<label class="flex items-center p-3 rounded-lg border cursor-pointer ' +
                         (active ? 'border-purple-600 bg-purple-50 dark:bg-purple-900/40' : 'border-gray-200 dark:border-gray-700') +
                         '">' +
-                        '<input type="radio" name="' + item.id + '" value="' + k + '" ' + (active ? 'checked' : '') + ' onchange="parotQuiz.pick(\'' + item.id + '\',\'' + k + '\')" class="mr-3 text-purple-600" />' +
+                        '<input type="radio" name="' + item.id + '" value="' + k + '" ' + (active ? 'checked' : '') + ' onchange="parotQuiz.pick(\'' + item.id + '\',\'' + k + '\')" class="mr-3 text-purple-600 flex-shrink-0" />' +
                         '<span class="text-sm text-gray-800 dark:text-gray-200"><strong class="uppercase mr-1">' + k + ')</strong> ' + lbl + '</span>' +
                         '</label>'
                       );
@@ -111,16 +144,24 @@
 
                 document.getElementById('prevBtn').disabled = currentIdx === 0;
                 document.getElementById('prevBtn').classList.toggle('opacity-50', currentIdx === 0);
-                document.getElementById('nextBtn').classList.toggle('hidden', currentIdx === questionsData.length - 1);
+                document.getElementById('nextBtn').classList.toggle('hidden', currentIdx === list.length - 1);
               }
 
               window.parotQuiz = {
+                switchTrack(key) {
+                  if (!tracks[key]) return;
+                  currentTrack = key;
+                  currentIdx = 0;
+                  document.getElementById('result').classList.add('hidden');
+                  render();
+                },
                 pick(qId, val) {
                   userAnswers[qId] = val;
                   render();
                 },
                 next() {
-                  if (currentIdx < questionsData.length - 1) {
+                  const list = tracks[currentTrack].items;
+                  if (currentIdx < list.length - 1) {
                     currentIdx++;
                     render();
                   }
@@ -132,12 +173,14 @@
                   }
                 },
                 async submit() {
-                  let score = 0;
+                  const track = tracks[currentTrack];
+                  const list = track.items;
+                  let correctCount = 0;
                   const reviewHtml = [];
-                  questionsData.forEach((item) => {
+                  list.forEach((item) => {
                     const chosen = userAnswers[item.id];
                     const isRight = chosen === item.correct;
-                    if (isRight) score += 10;
+                    if (isRight) correctCount++;
                     reviewHtml.push(
                       '<div class="p-3 rounded-lg border ' +
                         (isRight ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-900/30 dark:border-emerald-700' : 'bg-red-50 border-red-200 dark:bg-red-900/30 dark:border-red-700') +
@@ -146,16 +189,17 @@
                     );
                   });
 
+                  const score = Math.round((correctCount / list.length) * 100);
                   document.getElementById('result').classList.remove('hidden');
                   document.getElementById('score').textContent = score + ' / 100';
-                  document.getElementById('feedback').textContent = score >= 70 ? 'Congratulations! You did great!' : 'Good effort! Review the answers below.';
+                  document.getElementById('feedback').textContent = score >= 70 ? 'Excellent work! You mastered this track.' : 'Good effort! Review explanations below and retry.';
                   document.getElementById('reviewList').innerHTML = reviewHtml.join('');
 
                   try {
                     const res = await fetch('/api/quiz/submit', {
                       method: 'POST',
                       headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ quizTitle: 'Web & Coding Fundamentals Quiz', score, maxScore: 100 }),
+                      body: JSON.stringify({ quizTitle: track.title, score, maxScore: 100 }),
                     });
                     if (res.ok) {
                       document.getElementById('saveStatus').textContent = '✓ Score saved to your Grades transcript!';
@@ -164,7 +208,7 @@
                 },
                 restart() {
                   currentIdx = 0;
-                  Object.keys(userAnswers).forEach((k) => delete userAnswers[k]);
+                  tracks[currentTrack].items.forEach((item) => delete userAnswers[item.id]);
                   document.getElementById('result').classList.add('hidden');
                   render();
                 },

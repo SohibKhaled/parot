@@ -1,111 +1,107 @@
 <!DOCTYPE html>
 <html :class="{ 'theme-dark': dark }" x-data="data()" lang="en">
   <head>
-    <% const pageTitle = 'Study'; %>
+    <% const pageTitle = 'Study Tools'; %>
     <%- include('partials/head') %>
   </head>
   <body>
     <div
-      class="flex h-screen bg-gray-50 dark:bg-purple-900"
+      class="flex h-screen overflow-hidden bg-gray-50 dark:bg-purple-900"
       :class="{ 'overflow-hidden': isSideMenuOpen }"
     >
       <% const activePage = 'study'; %>
       <%- include('partials/sidebar') %>
 
-      <div class="flex flex-col flex-1 w-full">
+      <div class="flex flex-col flex-1 w-full min-w-0">
         <%- include('partials/header') %>
 
         <main id="parot-main" class="h-full overflow-y-auto">
-          <div class="container px-6 mx-auto grid">
+          <div class="container px-4 sm:px-6 mx-auto min-w-0 pb-10">
             <h2 class="my-6 text-2xl font-semibold text-gray-700 dark:text-gray-200">
-              Study
+              Study Tools
             </h2>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pb-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-8">
               <!-- Pomodoro Card -->
-              <div class="mx-2 mt-4 block rounded-lg bg-blue-50 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:text-white dark:bg-gray-800 flex flex-col">
+              <div class="rounded-lg bg-blue-50 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:text-white dark:bg-gray-800 flex flex-col overflow-hidden">
                 <a href="/Pomodoro1">
-                  <img class="rounded-t-lg w-full h-48 object-cover" src="/assets/img/pomodoro.jpg" alt="Pomodoro" onerror="this.src='/assets/img/Study1.png'" />
+                  <img class="rounded-t-lg w-full h-44 object-cover" src="/assets/img/create-account-office-dark.jpeg" alt="Pomodoro" />
                 </a>
                 <div class="p-6 flex-1 flex flex-col">
-                  <h5 class="mb-2 text-xl font-medium leading-tight text-neutral-800 dark:text-neutral-50">
-                    Pomodoro
-                  </h5>
-                  <p class="mb-4 text-base text-neutral-600 dark:text-neutral-200 flex-1">
-                    Boost your productivity using 25-minute focus sessions and short breaks with soothing background sound.
-                  </p>
-                  <button
-                    type="button"
-                    onclick="parotGo('/Pomodoro1')"
-                    class="self-start inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700 focus:outline-none"
-                  >
-                    Start Pomodoro
+                  <h5 class="mb-2 text-xl font-extrabold leading-tight">POMODORO</h5>
+                  <p class="mb-4 text-sm sm:text-base flex-1">Study in Pomodoro Technique with 25 min focus then 5 min relax & rain sound.</p>
+                  <button type="button" onclick="parotGo('/Pomodoro1')" class="self-start px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700">
+                    Let's study
                   </button>
                 </div>
               </div>
 
               <!-- Study with Friends Card -->
-              <div class="mx-2 mt-4 block rounded-lg bg-blue-50 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:text-white dark:bg-gray-800 flex flex-col">
+              <div class="rounded-lg bg-blue-50 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:text-white dark:bg-gray-800 flex flex-col overflow-hidden">
                 <a href="/withfriends">
-                  <img class="rounded-t-lg w-full h-48 object-cover" src="/assets/img/withfriends.jpg" alt="Study with friends" onerror="this.src='/assets/img/Study2.png'" />
+                  <img class="rounded-t-lg w-full h-44 object-cover" src="/assets/img/login-office-dark.jpeg" alt="Study with friends" />
                 </a>
                 <div class="p-6 flex-1 flex flex-col">
-                  <h5 class="mb-2 text-xl font-medium leading-tight text-neutral-800 dark:text-neutral-50">
-                    Study with friends
-                  </h5>
-                  <p class="mb-4 text-base text-neutral-600 dark:text-neutral-200 flex-1">
-                    Join or create a live video study room with classmates to discuss lectures, share your screen, and stay motivated.
-                  </p>
-                  <button
-                    type="button"
-                    onclick="parotGo('/withfriends')"
-                    class="self-start inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700 focus:outline-none"
-                  >
-                    Join Room
+                  <h5 class="mb-2 text-xl font-extrabold leading-tight">Study with friends</h5>
+                  <p class="mb-4 text-sm sm:text-base flex-1">Create or join a live video session with friends to share screens, chat, and whiteboard.</p>
+                  <button type="button" onclick="parotGo('/withfriends')" class="self-start px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700">
+                    Let's study
                   </button>
                 </div>
               </div>
 
-              <!-- Ask PAROT AI Card -->
-              <div class="mx-2 mt-4 block rounded-lg bg-blue-50 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:text-white dark:bg-gray-800 flex flex-col">
+              <!-- Study with AI Card -->
+              <div class="rounded-lg bg-blue-50 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:text-white dark:bg-gray-800 flex flex-col overflow-hidden">
                 <a href="/ParotAI">
-                  <img class="rounded-t-lg w-full h-48 object-cover" src="/assets/img/ai.jpg" alt="PAROT AI" onerror="this.src='/assets/img/ai.png'" />
+                  <img class="rounded-t-lg w-full h-44 object-cover" src="/assets/img/forgot-password-office-dark.jpeg" alt="Study with AI" />
                 </a>
                 <div class="p-6 flex-1 flex flex-col">
-                  <h5 class="mb-2 text-xl font-medium leading-tight text-neutral-800 dark:text-neutral-50">
-                    Study with PAROT AI
-                  </h5>
-                  <p class="mb-4 text-base text-neutral-600 dark:text-neutral-200 flex-1">
-                    Get instant explanations, summaries, and Q&A assistance from your personal PAROT AI tutor.
-                  </p>
-                  <button
-                    type="button"
-                    onclick="parotGo('/ParotAI')"
-                    class="self-start inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700 focus:outline-none"
-                  >
-                    Ask AI
+                  <h5 class="mb-2 text-xl font-extrabold leading-tight">Study with AI</h5>
+                  <p class="mb-4 text-sm sm:text-base flex-1">Make your studies easier and faster with PAROT AI Tutor (Arabic & English).</p>
+                  <button type="button" onclick="parotGo('/ParotAI')" class="self-start px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700">
+                    ASK AI
                   </button>
                 </div>
               </div>
 
-              <!-- PAROT Office Card -->
-              <div class="mx-2 mt-4 block rounded-lg bg-blue-50 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:text-white dark:bg-gray-800 flex flex-col">
+              <!-- Office Tools Card -->
+              <div class="rounded-lg bg-blue-50 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:text-white dark:bg-gray-800 flex flex-col overflow-hidden">
                 <a href="/Office">
-                  <img class="rounded-t-lg w-full h-48 object-cover" src="/assets/img/office.jpg" alt="PAROT Office" onerror="this.src='/assets/img/programming.png'" />
+                  <img class="rounded-t-lg w-full h-44 object-cover" src="/assets/img/create-account-office.jpeg" alt="Office Tools" />
                 </a>
                 <div class="p-6 flex-1 flex flex-col">
-                  <h5 class="mb-2 text-xl font-medium leading-tight text-neutral-800 dark:text-neutral-50">
-                    PAROT Office
-                  </h5>
-                  <p class="mb-4 text-base text-neutral-600 dark:text-neutral-200 flex-1">
-                    Write study notes directly in your built-in scratchpad or launch Docs, Sheets, and Slides.
-                  </p>
-                  <button
-                    type="button"
-                    onclick="parotGo('/Office')"
-                    class="self-start inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700 focus:outline-none"
-                  >
-                    Open Office
+                  <h5 class="mb-2 text-xl font-extrabold leading-tight">Office Tools</h5>
+                  <p class="mb-4 text-sm sm:text-base flex-1">Word, Sheets, Slides & built-in Study Notes Editor with instant export.</p>
+                  <button type="button" onclick="parotGo('/Office')" class="self-start px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700">
+                    Go to Office
+                  </button>
+                </div>
+              </div>
+
+              <!-- Practice Quizzes Card -->
+              <div class="rounded-lg bg-blue-50 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:text-white dark:bg-gray-800 flex flex-col overflow-hidden">
+                <a href="/quiz">
+                  <img class="rounded-t-lg w-full h-44 object-cover" src="/assets/img/programming.png" alt="Quizzes" />
+                </a>
+                <div class="p-6 flex-1 flex flex-col">
+                  <h5 class="mb-2 text-xl font-extrabold leading-tight">Interactive Quizzes</h5>
+                  <p class="mb-4 text-sm sm:text-base flex-1">Multi-subject practice quizzes with instant grading synced to your Grades transcript.</p>
+                  <button type="button" onclick="parotGo('/quiz')" class="self-start px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700">
+                    Start Quiz
+                  </button>
+                </div>
+              </div>
+
+              <!-- Attendance QR Card -->
+              <div class="rounded-lg bg-blue-50 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:text-white dark:bg-gray-800 flex flex-col overflow-hidden">
+                <a href="/attendance">
+                  <img class="rounded-t-lg w-full h-44 object-cover" src="/assets/img/math.jpg" alt="Attendance QR" />
+                </a>
+                <div class="p-6 flex-1 flex flex-col">
+                  <h5 class="mb-2 text-xl font-extrabold leading-tight">QR Attendance & GPS</h5>
+                  <p class="mb-4 text-sm sm:text-base flex-1">Verified class attendance QR pass for students and live camera scanner for instructors.</p>
+                  <button type="button" onclick="parotGo('/attendance')" class="self-start px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700">
+                    Open Attendance
                   </button>
                 </div>
               </div>

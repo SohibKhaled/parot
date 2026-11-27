@@ -6,31 +6,41 @@
   </head>
   <body>
     <div
-      class="flex h-screen bg-gray-50 dark:bg-purple-900"
+      class="flex h-screen overflow-hidden bg-gray-50 dark:bg-purple-900"
       :class="{ 'overflow-hidden': isSideMenuOpen }"
     >
       <% const activePage = 'lectures'; %>
       <%- include('partials/sidebar') %>
 
-      <div class="flex flex-col flex-1 w-full">
+      <div class="flex flex-col flex-1 w-full min-w-0">
         <%- include('partials/header') %>
 
         <main id="parot-main" class="h-full overflow-y-auto">
-          <div class="container px-6 mx-auto grid">
-            <div class="flex items-center justify-between my-6">
-              <div>
+          <div class="container px-4 sm:px-6 mx-auto min-w-0 pb-10">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 my-6">
+              <div class="min-w-0">
                 <h2 class="text-2xl font-semibold text-gray-700 dark:text-gray-200">
                   <%= subject.name %> <span class="text-sm font-normal text-purple-600 dark:text-purple-300">(<%= subject.code %>)</span>
                 </h2>
-                <p class="text-sm text-gray-500 dark:text-gray-300"><%= subject.description %> · Instructor: <%= subject.teacherName %></p>
+                <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-300"><%= subject.description %> · Instructor: <%= subject.teacherName %></p>
               </div>
-              <button
-                type="button"
-                onclick="parotGo('/lec')"
-                class="px-4 py-2 text-sm font-medium text-gray-700 bg-white dark:bg-gray-800 dark:text-gray-200 rounded-lg shadow hover:bg-gray-100"
-              >
-                ← Back
-              </button>
+              <div class="flex flex-wrap gap-2">
+                <% if (user.userType === 'teacher' || user.userType === 'admin') { %>
+                <a
+                  href="/attendance?subject=<%= encodeURIComponent(subject.name) %>"
+                  class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg shadow"
+                >
+                  📷 Take Class Attendance
+                </a>
+                <% } %>
+                <button
+                  type="button"
+                  onclick="parotGo('/lec')"
+                  class="px-4 py-2 text-xs sm:text-sm font-medium text-gray-700 bg-white dark:bg-gray-800 dark:text-gray-200 rounded-lg shadow hover:bg-gray-100"
+                >
+                  ← Back
+                </button>
+              </div>
             </div>
 
             <% if (typeof uploaded !== 'undefined' && uploaded) { %>
@@ -46,7 +56,7 @@
                 <input type="hidden" name="subjectSlug" value="<%= subject.slug %>" />
                 <input type="hidden" name="redirectTo" value="/sub?subject=<%= encodeURIComponent(subject.slug) %>&uploaded=1" />
                 <input type="text" name="title" placeholder="Material Title (e.g. Lecture 2 Slides)" required class="px-3 py-2 text-sm rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
-                <input type="file" name="files" required class="text-sm text-gray-700 dark:text-gray-200" multiple />
+                <input type="file" name="files" required class="text-xs sm:text-sm text-gray-700 dark:text-gray-200" multiple />
                 <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded transition">
                   Upload Material
                 </button>
@@ -65,18 +75,18 @@
               <div class="max-w-3xl mx-auto">
                 <div class="relative group">
                   <div class="absolute -inset-1 bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg blur opacity-25 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
-                  <div class="relative px-7 py-6 bg-white ring-1 ring-gray-900/5 rounded-lg leading-none flex items-center justify-between gap-4 dark:bg-gray-800">
-                    <div class="flex items-center space-x-4">
-                      <svg class="w-8 h-8 text-purple-600 flex-shrink-0" fill="none" viewBox="0 0 24 24">
+                  <div class="relative px-5 py-5 bg-white ring-1 ring-gray-900/5 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4 dark:bg-gray-800">
+                    <div class="flex items-center space-x-3 min-w-0">
+                      <svg class="w-7 h-7 text-purple-600 flex-shrink-0" fill="none" viewBox="0 0 24 24">
                         <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6.75 6.75C6.75 5.64543 7.64543 4.75 8.75 4.75H15.25C16.3546 4.75 17.25 5.64543 17.25 6.75V19.25L12 14.75L6.75 19.25V6.75Z"></path>
                       </svg>
-                      <div class="space-y-2">
-                        <p class="text-slate-800 dark:text-white font-semibold"><%= mat.title %></p>
-                        <p class="text-xs text-gray-500 dark:text-gray-300"><%= mat.fileName %> · By <%= mat.uploadedBy %></p>
+                      <div class="space-y-1 min-w-0">
+                        <p class="text-slate-800 dark:text-white font-semibold truncate"><%= mat.title %></p>
+                        <p class="text-xs text-gray-500 dark:text-gray-300 truncate"><%= mat.fileName %> · By <%= mat.uploadedBy %></p>
                       </div>
                     </div>
-                    <div class="flex items-center gap-2 flex-shrink-0">
-                      <a href="/<%= mat.fileUrl %>" target="_blank" class="text-indigo-500 hover:underline text-sm font-medium">View →</a>
+                    <div class="flex items-center gap-3 flex-shrink-0">
+                      <a href="/<%= mat.fileUrl %>" target="_blank" class="text-indigo-500 hover:underline text-xs sm:text-sm font-medium">View →</a>
                       <a href="/<%= mat.fileUrl %>" download="<%= mat.fileName %>" class="px-3 py-1.5 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded transition">Download</a>
                     </div>
                   </div>

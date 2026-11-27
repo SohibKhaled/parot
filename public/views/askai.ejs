@@ -6,67 +6,75 @@
   </head>
   <body>
     <div
-      class="flex h-screen bg-gray-50 dark:bg-purple-900"
+      class="flex h-screen overflow-hidden bg-gray-50 dark:bg-purple-900"
       :class="{ 'overflow-hidden': isSideMenuOpen }"
     >
       <% const activePage = 'ai'; %>
       <%- include('partials/sidebar') %>
 
-      <div class="flex flex-col flex-1 w-full">
+      <div class="flex flex-col flex-1 w-full min-w-0">
         <%- include('partials/header') %>
 
-        <main id="parot-main" class="flex-1 overflow-y-auto p-6 flex flex-col">
-          <div class="container mx-auto max-w-4xl flex-1 flex flex-col bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <main id="parot-main" class="flex-1 overflow-y-auto p-3 sm:p-6 flex flex-col">
+          <div class="container mx-auto max-w-4xl flex-1 flex flex-col bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 overflow-hidden min-w-0">
             <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-purple-600 text-white">
               <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-full bg-white text-purple-700 flex items-center justify-center font-bold text-sm">AI</div>
+                <div class="w-9 h-9 rounded-full bg-white text-purple-700 flex items-center justify-center font-bold text-sm flex-shrink-0">AI</div>
                 <div>
                   <h2 class="text-base font-bold">PAROT AI Tutor</h2>
-                  <p class="text-xs text-purple-100">Ask questions about Programming, Math, English, Arabic</p>
+                  <p class="text-xs text-purple-100">Instant study help in English & Arabic</p>
                 </div>
               </div>
-              <select id="subjectSelect" class="px-3 py-1.5 text-xs font-semibold rounded border border-purple-400 bg-purple-700 text-white">
-                <option value="General">General Study</option>
-                <option value="Programming (1)">Programming (1)</option>
-                <option value="Math">Mathematics</option>
-                <option value="English">English</option>
-                <option value="Arabic">Arabic</option>
-              </select>
+              <div class="flex items-center gap-2">
+                <select id="subjectSelect" class="px-3 py-1.5 text-xs font-semibold rounded border border-purple-400 bg-purple-700 text-white">
+                  <option value="General">General Study</option>
+                  <option value="Programming (1)">Programming (1)</option>
+                  <option value="Data Structures">Data Structures</option>
+                  <option value="Databases & SQL">Databases & SQL</option>
+                  <option value="Math">Mathematics</option>
+                  <option value="English">English</option>
+                  <option value="Arabic">Arabic</option>
+                </select>
+                <button type="button" onclick="parotAskAi.clear()" class="px-2.5 py-1.5 text-xs rounded bg-purple-800 hover:bg-purple-900 text-white">Clear</button>
+              </div>
             </div>
 
-            <div class="px-4 py-2.5 border-b border-gray-200 dark:border-gray-700 flex flex-wrap gap-2 bg-gray-50 dark:bg-gray-800">
-              <button type="button" onclick="parotAskAi.use('Explain the difference between HTTP GET and POST')" class="text-xs px-3 py-1 rounded-full bg-purple-100 text-purple-700 hover:bg-purple-200 dark:bg-gray-700 dark:text-purple-300">
+            <div class="px-3 sm:px-4 py-2.5 border-b border-gray-200 dark:border-gray-700 flex flex-wrap gap-2 bg-gray-50 dark:bg-gray-800">
+              <button type="button" onclick="parotAskAi.use('Explain HTTP GET vs POST with examples')" class="text-xs px-2.5 py-1 rounded-full bg-purple-100 text-purple-700 hover:bg-purple-200 dark:bg-gray-700 dark:text-purple-200">
                 HTTP GET vs POST
               </button>
-              <button type="button" onclick="parotAskAi.use('How does the Pomodoro technique work?')" class="text-xs px-3 py-1 rounded-full bg-blue-100 text-blue-700 hover:bg-blue-200 dark:bg-gray-700 dark:text-blue-300">
-                Pomodoro Technique
+              <button type="button" onclick="parotAskAi.use('Explain Stack vs Queue and Big-O complexity')" class="text-xs px-2.5 py-1 rounded-full bg-blue-100 text-blue-700 hover:bg-blue-200 dark:bg-gray-700 dark:text-blue-200">
+                Stack vs Queue
               </button>
-              <button type="button" onclick="parotAskAi.use('Give me tips for solving Linear Algebra matrices')" class="text-xs px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 hover:bg-emerald-200 dark:bg-gray-700 dark:text-emerald-300">
-                Matrix Tips
+              <button type="button" onclick="parotAskAi.use('Quiz me with 3 practice questions')" class="text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 hover:bg-emerald-200 dark:bg-gray-700 dark:text-emerald-200">
+                Quiz Me (3 Qs)
+              </button>
+              <button type="button" onclick="parotAskAi.use('اشرح لي تقنية بومودورو للمذاكرة')" class="text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 hover:bg-amber-200 dark:bg-gray-700 dark:text-amber-200">
+                نصائح مذاكرة بالعربي
               </button>
             </div>
 
-            <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-gray-50 dark:bg-purple-900/40 min-h-[280px]">
+            <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-gray-50 dark:bg-purple-900/40 min-h-[260px]">
               <div class="flex items-start gap-3">
                 <div class="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center text-xs font-bold flex-shrink-0">AI</div>
-                <div class="max-w-[80%] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-3 text-sm text-gray-800 dark:text-gray-200 shadow-sm">
-                  Hello <strong><%= user.name %></strong>! Ask me any study question and I will help you step by step.
+                <div class="max-w-[85%] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-3 text-sm text-gray-800 dark:text-gray-200 shadow-sm">
+                  أهلاً <strong><%= user.name %></strong>! أنا مساعد PAROT للمذاكرة. اسألني في البرمجة، قواعد البيانات، الرياضيات، أو اطلب ملخص وأسئلة مراجعة بالعربي أو الإنجليزي.
                 </div>
               </div>
             </div>
 
-            <div class="p-3 sm:p-4 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 flex items-center gap-3">
+            <div class="p-3 sm:p-4 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 flex items-center gap-2 sm:gap-3">
               <input
                 id="ai-user-input"
                 type="text"
-                placeholder="Ask a study question..."
-                class="flex-1 px-4 py-2 text-sm bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                placeholder="Ask a study question (EN / AR)..."
+                class="flex-1 min-w-0 px-3 sm:px-4 py-2 text-sm bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
               />
               <button
                 id="ai-send-btn"
                 type="button"
                 onclick="parotAskAi.send()"
-                class="px-5 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition"
+                class="px-4 sm:px-5 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition flex-shrink-0"
               >
                 Send
               </button>
@@ -83,13 +91,44 @@
                 return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
               }
 
+              function saveNoteToOffice(text) {
+                const prev = localStorage.getItem('parot_doc_body') || '';
+                const next = prev ? prev + '\n\n---\n' + text : text;
+                localStorage.setItem('parot_doc_body', next);
+              }
+
               function appendAiBubble(text, isUser) {
                 const wrap = document.createElement('div');
-                wrap.className = isUser ? 'flex items-start justify-end gap-3' : 'flex items-start gap-3';
+                wrap.className = isUser ? 'flex items-start justify-end gap-2 sm:gap-3' : 'flex items-start gap-2 sm:gap-3';
                 const safe = escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
-                wrap.innerHTML = isUser
-                  ? '<div class="max-w-[80%] bg-purple-600 text-white rounded-lg px-4 py-3 text-sm shadow-sm">' + safe + '</div><div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold flex-shrink-0">You</div>'
-                  : '<div class="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center text-xs font-bold flex-shrink-0">AI</div><div class="max-w-[80%] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-3 text-sm text-gray-800 dark:text-gray-200 shadow-sm">' + safe + '</div>';
+                if (isUser) {
+                  wrap.innerHTML =
+                    '<div class="max-w-[85%] bg-purple-600 text-white rounded-lg px-4 py-3 text-sm shadow-sm">' + safe + '</div>' +
+                    '<div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold flex-shrink-0">You</div>';
+                } else {
+                  const box = document.createElement('div');
+                  box.className = 'max-w-[85%] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-3 text-sm text-gray-800 dark:text-gray-200 shadow-sm space-y-2';
+                  const body = document.createElement('div');
+                  body.innerHTML = safe;
+                  const actions = document.createElement('div');
+                  actions.className = 'pt-1 flex gap-3 text-[11px] text-purple-600 dark:text-purple-300 font-semibold';
+                  const saveBtn = document.createElement('button');
+                  saveBtn.type = 'button';
+                  saveBtn.textContent = '+ Save to Office Notes';
+                  saveBtn.onclick = function () {
+                    saveNoteToOffice(text);
+                    saveBtn.textContent = '✓ Saved to Office!';
+                  };
+                  actions.appendChild(saveBtn);
+                  box.appendChild(body);
+                  box.appendChild(actions);
+
+                  const avatar = document.createElement('div');
+                  avatar.className = 'w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center text-xs font-bold flex-shrink-0';
+                  avatar.textContent = 'AI';
+                  wrap.appendChild(avatar);
+                  wrap.appendChild(box);
+                }
                 messagesEl.appendChild(wrap);
                 messagesEl.scrollTop = messagesEl.scrollHeight;
               }
@@ -99,6 +138,10 @@
                   inputEl.value = text;
                   this.send();
                 },
+                clear() {
+                  messagesEl.innerHTML = '';
+                  appendAiBubble('Chat cleared! Ask me any study question whenever you are ready.', false);
+                },
                 async send() {
                   const message = inputEl.value.trim();
                   if (!message) return;
@@ -106,7 +149,7 @@
                   inputEl.value = '';
 
                   const loading = document.createElement('div');
-                  loading.className = 'text-xs text-gray-500 dark:text-gray-300 italic pl-11';
+                  loading.className = 'text-xs text-gray-500 dark:text-gray-300 italic pl-10';
                   loading.textContent = 'PAROT AI is thinking...';
                   messagesEl.appendChild(loading);
                   messagesEl.scrollTop = messagesEl.scrollHeight;

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html :class="{ 'theme-dark': dark }" x-data="data()" lang="en">
+  <head>
+    <% const pageTitle = 'Attendance & Mobile QR Scanner'; %>
+    <%- include('partials/head') %>
+  </head>
+  <body>
+    <div
+      class="flex h-screen overflow-hidden bg-gray-50 dark:bg-purple-900"
+      :class="{ 'overflow-hidden': isSideMenuOpen }"
+    >
+      <% const activePage = 'attendance'; %>
+      <%- include('partials/sidebar') %>
+
+      <div class="flex flex-col flex-1 w-full min-w-0">
+        <%- include('partials/header') %>
+
+        <main id="parot-main" class="h-full overflow-y-auto p-4 sm:p-6">
+          <div class="container mx-auto max-w-6xl space-y-6 pb-8 min-w-0">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-2xl font-semibold text-gray-800 dark:text-white">
+                  <%= (user.userType === 'teacher' || user.userType === 'admin') ? 'Mobile QR Class Attendance Scanner' : 'My Attendance QR Pass & Log' %>
+                </h2>
+                <p class="text-xs text-gray-600 dark:text-purple-200 mt-0.5">
+                  <%= (user.userType === 'teacher' || user.userType === 'admin') ? 'Open a class lecture on your mobile phone and scan each student QR code with GPS verification.' : 'Show this secure QR pass to your instructor to record class attendance.' %>
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="parotAtt.exportCsv()"
+                class="self-start sm:self-auto px-4 py-2 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg shadow"
+              >
+                ⬇ Export CSV
+              </button>
+            </div>
+
+            <% if (typeof notice !== 'undefined' && notice) { %>
+            <div class="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-900/40 border border-emerald-200 dark:border-emerald-700 text-sm text-emerald-700 dark:text-emerald-200">
+              <%= notice %>
+            </div>
+            <% } %>
+
+            <% if (user.userType === 'teacher' || user.userType === 'admin') { %>
+            <!-- TEACHER / ADMIN MOBILE QR SCANNER & GPS PANEL -->
+            <div class="grid gap-6 lg:grid-cols-2 items-start">
+              <!-- Live Rear Camera QR Scanner -->
+              <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-base font-bold text-gray-800 dark:text-white">📷 Scan Student QR (Mobile Camera)</h3>
+                  <span id="camStateBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200 font-semibold">Camera Ready</span>
+                </div>
+
+                <!-- Lecture + GPS Setup -->
+                <div class="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Lecture / Subject</label>
+                    <select id="scanSubject" class="w-full px-3 py-2 text-sm rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white">
+                      <% (subjects || []).forEach(s => { %>
+                      <option value="<%= s.name %>" <%= selectedSubject && selectedSubject.toLowerCase() === s.name.toLowerCase() ? 'selected' : '' %>><%= s.name %> (<%= s.code %>)</option>
+                      <% }) %>
+                      <option value="General Lecture">General Lecture</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Session Date</label>
+                    <input type="date" id="scanDate" value="<%= todayDate %>" class="w-full px-3 py-2 text-sm rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
+                  </div>
+                </div>
+
+                <!-- Classroom GPS Status -->
+                <div class="p-3 rounded-lg bg-blue-50 dark:bg-gray-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <div>
+                    <span class="font-bold text-gray-800 dark:text-white">📍 Class Location (GPS):</span>
+                    <span id="teacherGpsText" class="text-gray-600 dark:text-gray-300">Not captured yet</span>
+                  </div>
+                  <button type="button" onclick="parotAtt.captureGps()" class="self-start px-3 py-1 rounded bg-purple-600 text-white font-semibold hover:bg-purple-700">
+                    Get GPS Location
+                  </button>
+                </div>
+
+                <!-- Camera Viewport -->
+                <div class="relative rounded-lg overflow-hidden bg-gray-900 aspect-video flex items-center justify-center border-2 border-purple-500/40">
+                  <video id="qrVideo" class="w-full h-full object-cover hidden" playsinline muted></video>
+                  <canvas id="qrCanvas" class="hidden"></canvas>
+                  <div id="qrIdleOverlay" class="text-center p-6 text-gray-300 space-y-2">
+                    <p class="text-sm font-semibold">Tap "Start Camera Scanner" below to scan student QR codes in class</p>
+                    <p class="text-xs text-gray-400">Works directly on mobile rear camera — instant attendance & GPS check</p>
+                  </div>
+                  <div id="qrAimBox" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center">
+                    <div class="w-44 h-44 border-2 border-emerald-400 rounded-xl shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]"></div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" id="startScanBtn" onclick="parotAtt.startCamera()" class="flex-1 py-2.5 px-4 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg shadow">
+                    Start Camera Scanner
+                  </button>
+                  <button type="button" id="stopScanBtn" onclick="parotAtt.stopCamera()" class="hidden py-2.5 px-4 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg">
+                    Stop Camera
+                  </button>
+                </div>
+
+                <div id="scanFeedback" class="hidden p-3 rounded-lg text-sm font-semibold"></div>
+              </div>
+
+              <!-- Quick Manual Check-In & Registered Students Roster -->
+              <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-5 space-y-4">
+                <h3 class="text-base font-bold text-gray-800 dark:text-white">✓ Quick Manual Check-In (Backup)</h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Tap any student to mark them Present immediately or enter their Student ID / QR code.</p>
+
+                <div class="flex gap-2">
+                  <input type="text" id="manualStudentId" placeholder="Student ID (e.g. 201901116)" class="flex-1 px-3 py-2 text-sm rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white min-w-0" />
+                  <button type="button" onclick="parotAtt.markById()" class="px-4 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg flex-shrink-0">
+                    Mark Present
+                  </button>
+                </div>
+
+                <div class="border-t border-gray-200 dark:border-gray-700 pt-3">
+                  <p class="text-xs font-bold uppercase text-gray-500 dark:text-gray-400 mb-2">Class Students Roster (<%= students.length %>)</p>
+                  <div class="space-y-2 max-h-64 overflow-y-auto">
+                    <% students.forEach(st => { %>
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-gray-50 dark:bg-gray-700/60">
+                      <div class="min-w-0">
+                        <p class="text-sm font-semibold text-gray-800 dark:text-white truncate"><%= st.name %></p>
+                        <p class="text-xs text-gray-500 dark:text-gray-300">ID: <%= st.id %></p>
+                      </div>
+                      <div class="flex gap-1.5 flex-shrink-0">
+                        <button type="button" onclick="parotAtt.markQuick('<%= st.id %>','Present')" class="px-2.5 py-1 text-xs font-semibold rounded bg-emerald-600 text-white hover:bg-emerald-700">Present</button>
+                        <button type="button" onclick="parotAtt.markQuick('<%= st.id %>','Late')" class="px-2.5 py-1 text-xs font-semibold rounded bg-amber-500 text-white hover:bg-amber-600">Late</button>
+                      </div>
+                    </div>
+                    <% }) %>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <% } else { %>
+            <!-- STUDENT VIEW: SAFE QR PASS + MY ATTENDANCE RATE -->
+            <div class="grid gap-6 lg:grid-cols-3 items-start">
+              <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 text-center space-y-3">
+                <h3 class="text-base font-bold text-gray-800 dark:text-white">Your Attendance QR Pass</h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Present this code to your teacher inside the lecture to register attendance.</p>
+                <div class="inline-block p-3 bg-white rounded-lg border border-gray-200 shadow-inner">
+                  <img src="/qr" alt="Student QR" class="w-44 h-44 mx-auto" />
+                </div>
+                <p class="text-sm font-bold text-gray-900 dark:text-white"><%= user.name %></p>
+                <p class="text-xs text-purple-600 dark:text-purple-300 font-mono">ID: <%= user.id %></p>
+                <p class="text-[11px] text-gray-500 dark:text-gray-400">🔒 Secure read-only ID token + GPS verification (cannot log into your account).</p>
+              </div>
+
+              <div class="lg:col-span-2 grid gap-4 sm:grid-cols-2">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-5">
+                  <p class="text-xs text-gray-500 dark:text-gray-400">Lectures Attended</p>
+                  <p class="text-3xl font-extrabold text-purple-600 dark:text-purple-300 mt-1"><%= records.length %></p>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-5">
+                  <p class="text-xs text-gray-500 dark:text-gray-400">On-Time Rate</p>
+                  <%
+                    const onTime = records.filter(r => r.status === 'Present').length;
+                    const rate = records.length ? Math.round((onTime / records.length) * 100) : 100;
+                  %>
+                  <p class="text-3xl font-extrabold text-emerald-600 dark:text-emerald-300 mt-1"><%= rate %>%</p>
+                </div>
+                <div class="sm:col-span-2 bg-white dark:bg-gray-800 rounded-lg shadow p-5 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <p class="text-sm font-bold text-gray-800 dark:text-white">📍 Verify My Current Classroom Location</p>
+                    <button type="button" onclick="parotAtt.captureStudentGps()" class="px-3 py-1 text-xs font-semibold bg-purple-600 text-white rounded">Check GPS</button>
+                  </div>
+                  <p id="studentGpsOut" class="text-xs text-gray-600 dark:text-gray-300">Tap "Check GPS" to preview the coordinates sent during a class QR scan.</p>
+                </div>
+              </div>
+            </div>
+            <% } %>
+
+            <!-- ATTENDANCE RECORDS: Desktop Table + Mobile Friendly Cards -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden min-w-0">
+              <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-base font-bold text-gray-800 dark:text-white">Attendance Records (<%= records.length %>)</h3>
+                <% if (selectedSubject) { %>
+                <a href="/attendance" class="text-xs font-semibold text-purple-600 dark:text-purple-300 hover:underline">Show All Subjects</a>
+                <% } %>
+              </div>
+
+              <!-- Mobile Cards (md:hidden) -->
+              <div class="md:hidden divide-y divide-gray-200 dark:divide-gray-700">
+                <% if (!records.length) { %>
+                <p class="p-6 text-center text-sm text-gray-500 dark:text-gray-400">No attendance records logged yet.</p>
+                <% } %>
+                <% records.forEach(r => { %>
+                <div class="p-4 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-sm text-gray-900 dark:text-white"><%= r.studentName %></span>
+                    <span class="px-2 py-0.5 text-xs font-bold rounded-full <%= r.status === 'Present' ? 'bg-emerald-100 text-emerald-700' : r.status === 'Late' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-700' %>"><%= r.status %></span>
+                  </div>
+                  <p class="text-xs text-purple-600 dark:text-purple-300 font-semibold"><%= r.subject %> · <%= r.sessionDate %></p>
+                  <p class="text-xs text-gray-500 dark:text-gray-300">📍 <%= (r.location && r.location.label) ? r.location.label : 'Classroom' %> · By <%= r.scannedBy %></p>
+                  <% if (r.location && r.location.lat && r.location.lng) { %>
+                  <a href="https://www.google.com/maps?q=<%= r.location.lat %>,<%= r.location.lng %>" target="_blank" class="inline-block text-xs text-blue-600 dark:text-blue-300 hover:underline">Open Map Pin →</a>
+                  <% } %>
+                </div>
+                <% }) %>
+              </div>
+
+              <!-- Desktop Table (hidden md:block) -->
+              <div class="hidden md:block overflow-x-auto">
+                <table id="attendanceTable" class="w-full text-sm text-left">
+                  <thead class="bg-gray-50 dark:bg-gray-700 text-xs uppercase text-gray-600 dark:text-gray-200">
+                    <tr>
+                      <th class="p-3">Student</th>
+                      <th class="p-3">ID</th>
+                      <th class="p-3">Lecture / Subject</th>
+                      <th class="p-3">Date</th>
+                      <th class="p-3">Location (GPS)</th>
+                      <th class="p-3">Status</th>
+                      <th class="p-3">Method</th>
+                      <% if (user.userType === 'teacher' || user.userType === 'admin') { %>
+                      <th class="p-3">Action</th>
+                      <% } %>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                    <% records.forEach(r => { %>
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/30">
+                      <td class="p-3 font-semibold text-gray-900 dark:text-white"><%= r.studentName %></td>
+                      <td class="p-3 font-mono text-xs text-gray-500 dark:text-gray-300"><%= r.studentId %></td>
+                      <td class="p-3 text-purple-700 dark:text-purple-300 font-medium"><%= r.subject %></td>
+                      <td class="p-3 text-xs text-gray-600 dark:text-gray-300"><%= r.sessionDate %></td>
+                      <td class="p-3 text-xs text-gray-600 dark:text-gray-300">
+                        <%= (r.location && r.location.label) ? r.location.label : 'Classroom' %>
+                        <% if (r.location && r.location.lat && r.location.lng) { %>
+                        <a href="https://www.google.com/maps?q=<%= r.location.lat %>,<%= r.location.lng %>" target="_blank" class="ml-1 text-blue-600 dark:text-blue-300 hover:underline">(Map)</a>
+                        <% } %>
+                      </td>
+                      <td class="p-3">
+                        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full <%= r.status === 'Present' ? 'bg-emerald-100 text-emerald-700' : r.status === 'Late' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-700' %>"><%= r.status %></span>
+                      </td>
+                      <td class="p-3 text-xs text-gray-500 dark:text-gray-300"><%= r.method %></td>
+                      <% if (user.userType === 'teacher' || user.userType === 'admin') { %>
+                      <td class="p-3">
+                        <form action="/attendance/<%= r._id %>/delete" method="post">
+                          <button type="submit" class="text-xs font-semibold text-red-500 hover:underline">Delete</button>
+                        </form>
+                      </td>
+                      <% } %>
+                    </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <script src="/assets/js/jsQR.min.js"></script>
+          <script>
+            (function () {
+              let stream = null;
+              let scanTimer = null;
+              let busyScan = false;
+              let lastScannedToken = '';
+              let lastScannedAt = 0;
+              let teacherLat = null;
+              let teacherLng = null;
+              let teacherAcc = null;
+
+              function beepSuccess() {
+                try {
+                  if (navigator.vibrate) navigator.vibrate(120);
+                  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                  const osc = ctx.createOscillator();
+                  const gain = ctx.createGain();
+                  osc.type = 'sine';
+                  osc.frequency.value = 880;
+                  gain.gain.value = 0.08;
+                  osc.connect(gain);
+                  gain.connect(ctx.destination);
+                  osc.start();
+                  osc.stop(ctx.currentTime + 0.14);
+                } catch (e) {}
+              }
+
+              function showFeedback(msg, isError) {
+                const el = document.getElementById('scanFeedback');
+                if (!el) return;
+                el.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-700', 'bg-red-50', 'text-red-700');
+                el.className = isError
+                  ? 'p-3 rounded-lg text-sm font-semibold bg-red-50 text-red-700 border border-red-200'
+                  : 'p-3 rounded-lg text-sm font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                el.textContent = msg;
+              }
+
+              async function sendAttendanceMark(payload) {
+                const subject = (document.getElementById('scanSubject') || {}).value || 'Programming (1)';
+                const sessionDate = (document.getElementById('scanDate') || {}).value || '';
+                const res = await fetch('/api/attendance/mark', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    ...payload,
+                    subject,
+                    sessionDate,
+                    lat: teacherLat,
+                    lng: teacherLng,
+                    accuracyMeters: teacherAcc,
+                    teacherLat,
+                    teacherLng,
+                    locationLabel: teacherLat !== null ? 'Scanned GPS (' + teacherLat.toFixed(4) + ', ' + teacherLng.toFixed(4) + ')' : 'Mobile QR Scan',
+                  }),
+                });
+                return await res.json();
+              }
+
+              async function handleDecodedQr(rawText) {
+                if (!rawText || busyScan) return;
+                const now = Date.now();
+                if (rawText === lastScannedToken && now - lastScannedAt < 3500) return;
+
+                busyScan = true;
+                lastScannedToken = rawText;
+                lastScannedAt = now;
+                try {
+                  const data = await sendAttendanceMark({ token: rawText, method: 'QR-Scan', status: 'Present' });
+                  if (data.ok && data.record) {
+                    beepSuccess();
+                    showFeedback(
+                      '✓ ' + data.record.studentName + ' (' + data.record.studentId + ') marked ' + data.record.status + ' for ' + data.record.subject + '!',
+                      false
+                    );
+                    setTimeout(function () {
+                      if (window.parotGo) window.parotGo('/attendance?subject=' + encodeURIComponent(data.record.subject));
+                    }, 900);
+                  } else {
+                    showFeedback(data.error || 'Could not recognize student QR code.', true);
+                  }
+                } catch (e) {
+                  showFeedback('Network error marking attendance.', true);
+                } finally {
+                  busyScan = false;
+                }
+              }
+
+              function stopCamera() {
+                if (scanTimer) {
+                  clearInterval(scanTimer);
+                  scanTimer = null;
+                }
+                if (stream) {
+                  stream.getTracks().forEach((t) => t.stop());
+                  stream = null;
+                }
+                const vid = document.getElementById('qrVideo');
+                const idle = document.getElementById('qrIdleOverlay');
+                const aim = document.getElementById('qrAimBox');
+                const startB = document.getElementById('startScanBtn');
+                const stopB = document.getElementById('stopScanBtn');
+                const badge = document.getElementById('camStateBadge');
+                if (vid) vid.classList.add('hidden');
+                if (idle) idle.classList.remove('hidden');
+                if (aim) aim.classList.add('hidden');
+                if (startB) startB.classList.remove('hidden');
+                if (stopB) stopB.classList.add('hidden');
+                if (badge) badge.textContent = 'Camera Ready';
+              }
+
+              window.__parotCleanup = stopCamera;
+
+              window.parotAtt = {
+                captureGps() {
+                  const lbl = document.getElementById('teacherGpsText');
+                  if (!navigator.geolocation) {
+                    if (lbl) lbl.textContent = 'GPS not supported on this browser.';
+                    return;
+                  }
+                  if (lbl) lbl.textContent = 'Locating...';
+                  navigator.geolocation.getCurrentPosition(
+                    function (pos) {
+                      teacherLat = pos.coords.latitude;
+                      teacherLng = pos.coords.longitude;
+                      teacherAcc = Math.round(pos.coords.accuracy || 0);
+                      if (lbl) lbl.textContent = teacherLat.toFixed(5) + ', ' + teacherLng.toFixed(5) + ' (±' + teacherAcc + 'm)';
+                    },
+                    function () {
+                      if (lbl) lbl.textContent = 'Permission denied or unavailable';
+                    },
+                    { enableHighAccuracy: true, timeout: 6000, maximumAge: 15000 }
+                  );
+                },
+                captureStudentGps() {
+                  const out = document.getElementById('studentGpsOut');
+                  if (!navigator.geolocation) {
+                    if (out) out.textContent = 'Geolocation unsupported.';
+                    return;
+                  }
+                  if (out) out.textContent = 'Fetching your GPS coordinates...';
+                  navigator.geolocation.getCurrentPosition(
+                    function (pos) {
+                      if (out) {
+                        out.innerHTML =
+                          '📍 Verified Location: <strong>' +
+                          pos.coords.latitude.toFixed(5) +
+                          ', ' +
+                          pos.coords.longitude.toFixed(5) +
+                          '</strong> (±' +
+                          Math.round(pos.coords.accuracy) +
+                          'm)';
+                      }
+                    },
+                    function () {
+                      if (out) out.textContent = 'Allow location permission in your phone browser to capture GPS.';
+                    },
+                    { enableHighAccuracy: true, timeout: 6000 }
+                  );
+                },
+                async startCamera() {
+                  this.captureGps();
+                  const vid = document.getElementById('qrVideo');
+                  const cvs = document.getElementById('qrCanvas');
+                  const idle = document.getElementById('qrIdleOverlay');
+                  const aim = document.getElementById('qrAimBox');
+                  const startB = document.getElementById('startScanBtn');
+                  const stopB = document.getElementById('stopScanBtn');
+                  const badge = document.getElementById('camStateBadge');
+
+                  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    showFeedback('Camera requires HTTPS or a supported mobile browser. Use Quick Manual Check-In on the right.', true);
+                    return;
+                  }
+                  try {
+                    stream = await navigator.mediaDevices.getUserMedia({
+                      video: { facingMode: { ideal: 'environment' } },
+                      audio: false,
+                    });
+                    vid.srcObject = stream;
+                    await vid.play();
+                    vid.classList.remove('hidden');
+                    idle.classList.add('hidden');
+                    aim.classList.remove('hidden');
+                    startB.classList.add('hidden');
+                    stopB.classList.remove('hidden');
+                    if (badge) badge.textContent = 'Scanning Live...';
+
+                    const ctx = cvs.getContext('2d', { willReadFrequently: true });
+                    const detector = 'BarcodeDetector' in window ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+
+                    scanTimer = setInterval(async function () {
+                      if (!vid || vid.readyState < 2 || busyScan) return;
+                      if (detector) {
+                        try {
+                          const found = await detector.detect(vid);
+                          if (found && found.length > 0 && found[0].rawValue) {
+                            handleDecodedQr(found[0].rawValue);
+                            return;
+                          }
+                        } catch (e) {}
+                      }
+                      if (typeof window.jsQR === 'function' && vid.videoWidth > 0) {
+                        cvs.width = vid.videoWidth;
+                        cvs.height = vid.videoHeight;
+                        ctx.drawImage(vid, 0, 0, cvs.width, cvs.height);
+                        const imgData = ctx.getImageData(0, 0, cvs.width, cvs.height);
+                        const code = window.jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
+                        if (code && code.data) {
+                          handleDecodedQr(code.data);
+                        }
+                      }
+                    }, 220);
+                  } catch (err) {
+                    showFeedback('Could not open camera (' + (err.message || 'permission denied') + '). You can still mark students manually!', true);
+                  }
+                },
+                stopCamera,
+                async markQuick(studentId, status) {
+                  this.captureGps();
+                  const data = await sendAttendanceMark({ studentId, status, method: 'Manual' });
+                  if (data.ok && data.record) {
+                    showFeedback('✓ Marked ' + data.record.studentName + ' as ' + status + '!', false);
+                    setTimeout(function () {
+                      if (window.parotGo) window.parotGo('/attendance?subject=' + encodeURIComponent(data.record.subject));
+                    }, 400);
+                  } else {
+                    showFeedback(data.error || 'Error marking student.', true);
+                  }
+                },
+                async markById() {
+                  const val = (document.getElementById('manualStudentId') || {}).value.trim();
+                  if (!val) return;
+                  const payload = val.includes('.') || val.includes('token=') ? { token: val, method: 'QR-Scan' } : { studentId: val, method: 'Manual' };
+                  const data = await sendAttendanceMark({ ...payload, status: 'Present' });
+                  if (data.ok && data.record) {
+                    showFeedback('✓ Marked ' + data.record.studentName + ' Present!', false);
+                    setTimeout(function () {
+                      if (window.parotGo) window.parotGo('/attendance?subject=' + encodeURIComponent(data.record.subject));
+                    }, 400);
+                  } else {
+                    showFeedback(data.error || 'Student ID not found.', true);
+                  }
+                },
+                exportCsv() {
+                  const rows = [['Student', 'ID', 'Subject', 'Date', 'Status', 'Method', 'Location']];
+                  document.querySelectorAll('#attendanceTable tbody tr').forEach((tr) => {
+                    const cells = Array.from(tr.querySelectorAll('td')).slice(0, 7).map((td) => '"' + td.innerText.replace(/"/g, '""').trim() + '"');
+                    if (cells.length) rows.push(cells);
+                  });
+                  const csv = rows.map((r) => r.join(',')).join('\n');
+                  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                  const a = document.createElement('a');
+                  a.href = URL.createObjectURL(blob);
+                  a.download = 'parot-attendance.csv';
+                  a.click();
+                },
+              };
+            })();
+          </script>
+        </main>
+      </div>
+    </div>
+    <%- include('partials/chatbot') %>
+  </body>
+</html>

@@ -6,89 +6,157 @@
   </head>
   <body>
     <div
-      class="flex h-screen bg-gray-50 dark:bg-purple-900"
+      class="flex h-screen overflow-hidden bg-gray-50 dark:bg-purple-900"
       :class="{ 'overflow-hidden': isSideMenuOpen }"
     >
       <% const activePage = 'dashboard'; %>
       <%- include('partials/sidebar') %>
 
-      <div class="flex flex-col flex-1 w-full">
+      <div class="flex flex-col flex-1 w-full min-w-0">
         <%- include('partials/header') %>
 
         <main id="parot-main" class="h-full overflow-y-auto">
-          <div class="container px-6 mx-auto grid">
-            <h2 class="my-6 text-2xl font-semibold text-gray-700 dark:text-gray-200">
-              Dashboard
-            </h2>
+          <div class="container px-4 sm:px-6 mx-auto min-w-0 pb-10">
+            <div class="my-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-2xl font-semibold text-gray-800 dark:text-gray-100">
+                  Dashboard
+                </h2>
+                <p class="text-xs text-gray-600 dark:text-purple-200">
+                  Welcome back, <strong><%= user.name %></strong> · <%= user.university || 'Pharos University' %>
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <a href="/ParotAI" class="px-3.5 py-2 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg shadow">
+                  Ask PAROT AI
+                </a>
+                <a href="/attendance" class="px-3.5 py-2 text-xs font-semibold text-purple-700 bg-white dark:bg-gray-800 dark:text-purple-200 rounded-lg shadow border border-purple-200 dark:border-gray-700">
+                  <%= (user.userType === 'teacher' || user.userType === 'admin') ? '📷 Scan Attendance' : '🆔 Attendance QR' %>
+                </a>
+              </div>
+            </div>
 
-            <!-- Quick Overview Cards (Original Windmill Style) -->
-            <div class="grid gap-6 mb-8 md:grid-cols-2 xl:grid-cols-4">
-              <a href="/lec" class="flex items-center p-4 bg-white rounded-lg shadow-xs dark:bg-gray-800 hover:shadow-md transition">
-                <div class="p-3 mr-4 text-purple-500 bg-purple-100 rounded-full dark:text-purple-100 dark:bg-purple-500">
+            <!-- Overview KPI Cards (Mobile Responsive) -->
+            <div class="grid gap-4 sm:gap-6 mb-6 grid-cols-2 xl:grid-cols-4">
+              <a href="/lec" class="flex items-center p-3.5 sm:p-4 bg-white rounded-lg shadow dark:bg-gray-800 hover:shadow-md transition min-w-0">
+                <div class="p-2.5 sm:p-3 mr-3 sm:mr-4 text-purple-500 bg-purple-100 rounded-full dark:text-purple-100 dark:bg-purple-500 flex-shrink-0">
                   <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"></path>
                   </svg>
                 </div>
-                <div>
-                  <p class="mb-2 text-sm font-medium text-gray-600 dark:text-gray-400">Subjects</p>
-                  <p class="text-lg font-semibold text-gray-700 dark:text-gray-200"><%= stats.subjectsCount %></p>
+                <div class="min-w-0">
+                  <p class="mb-0.5 text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400 truncate">Subjects</p>
+                  <p class="text-base sm:text-lg font-semibold text-gray-700 dark:text-gray-200"><%= stats.subjectsCount %></p>
                 </div>
               </a>
 
-              <a href="/Assignment" class="flex items-center p-4 bg-white rounded-lg shadow-xs dark:bg-gray-800 hover:shadow-md transition">
-                <div class="p-3 mr-4 text-blue-500 bg-blue-100 rounded-full dark:text-blue-100 dark:bg-blue-500">
+              <a href="/Assignment" class="flex items-center p-3.5 sm:p-4 bg-white rounded-lg shadow dark:bg-gray-800 hover:shadow-md transition min-w-0">
+                <div class="p-2.5 sm:p-3 mr-3 sm:mr-4 text-blue-500 bg-blue-100 rounded-full dark:text-blue-100 dark:bg-blue-500 flex-shrink-0">
                   <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path>
                     <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"></path>
                   </svg>
                 </div>
-                <div>
-                  <p class="mb-2 text-sm font-medium text-gray-600 dark:text-gray-400">Assignments</p>
-                  <p class="text-lg font-semibold text-gray-700 dark:text-gray-200"><%= stats.assignmentsCount %></p>
+                <div class="min-w-0">
+                  <p class="mb-0.5 text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400 truncate">Assignments</p>
+                  <p class="text-base sm:text-lg font-semibold text-gray-700 dark:text-gray-200"><%= stats.assignmentsCount %></p>
                 </div>
               </a>
 
-              <a href="/grades" class="flex items-center p-4 bg-white rounded-lg shadow-xs dark:bg-gray-800 hover:shadow-md transition">
-                <div class="p-3 mr-4 text-green-500 bg-green-100 rounded-full dark:text-green-100 dark:bg-green-500">
+              <a href="/grades" class="flex items-center p-3.5 sm:p-4 bg-white rounded-lg shadow dark:bg-gray-800 hover:shadow-md transition min-w-0">
+                <div class="p-2.5 sm:p-3 mr-3 sm:mr-4 text-green-500 bg-green-100 rounded-full dark:text-green-100 dark:bg-green-500 flex-shrink-0">
                   <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path>
                   </svg>
                 </div>
-                <div>
-                  <p class="mb-2 text-sm font-medium text-gray-600 dark:text-gray-400">Average Grade</p>
-                  <p class="text-lg font-semibold text-gray-700 dark:text-gray-200"><%= stats.avgPercent %>%</p>
+                <div class="min-w-0">
+                  <p class="mb-0.5 text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400 truncate">Avg Grade</p>
+                  <p class="text-base sm:text-lg font-semibold text-gray-700 dark:text-gray-200"><%= stats.avgPercent %>%</p>
                 </div>
               </a>
 
-              <a href="/Announcement" class="flex items-center p-4 bg-white rounded-lg shadow-xs dark:bg-gray-800 hover:shadow-md transition">
-                <div class="p-3 mr-4 text-teal-500 bg-teal-100 rounded-full dark:text-teal-100 dark:bg-teal-500">
-                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M18 5v8a2 2 0 01-2 2h-5l-5 4v-4H4a2 2 0 01-2-2V5a2 2 0 012-2h12a2 2 0 012 2zM7 8H5v2h2V8zm2 0h2v2H9V8zm6 0h-2v2h2V8z" clip-rule="evenodd"></path>
+              <a href="/attendance" class="flex items-center p-3.5 sm:p-4 bg-white rounded-lg shadow dark:bg-gray-800 hover:shadow-md transition min-w-0">
+                <div class="p-2.5 sm:p-3 mr-3 sm:mr-4 text-teal-500 bg-teal-100 rounded-full dark:text-teal-100 dark:bg-teal-500 flex-shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                   </svg>
                 </div>
-                <div>
-                  <p class="mb-2 text-sm font-medium text-gray-600 dark:text-gray-400">Announcements</p>
-                  <p class="text-lg font-semibold text-gray-700 dark:text-gray-200"><%= stats.announcementsCount %></p>
+                <div class="min-w-0">
+                  <p class="mb-0.5 text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400 truncate">Attendance</p>
+                  <p class="text-base sm:text-lg font-semibold text-gray-700 dark:text-gray-200"><%= stats.attendanceCount || 0 %></p>
                 </div>
               </a>
             </div>
 
-            <!-- Original Centered QR Code Card -->
-            <div class="flex justify-center mb-8">
-              <div class="max-w-sm w-full bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700">
-                <img class="rounded-t-lg mx-auto pt-4" src="/qr" alt="User QR Code" />
-                <div class="p-5 text-center">
-                  <h5 class="mb-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+            <!-- Centered Digital ID & Safe Attendance QR Card + Quick PAROT Hub -->
+            <div class="grid gap-6 lg:grid-cols-3 mb-8 items-start">
+              <div class="bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700 p-5 text-center">
+                <img class="rounded-lg mx-auto w-44 h-44 bg-white p-2 border border-gray-100" src="/qr" alt="User QR Code" />
+                <div class="pt-4 space-y-1.5">
+                  <h5 class="text-xl font-bold tracking-tight text-gray-900 dark:text-white">
                     this your QR code
                   </h5>
                   <p class="text-sm text-gray-600 dark:text-gray-300"><%= user.name %> (<%= user.userType %>)</p>
-                  <p class="text-xs text-purple-600 dark:text-purple-400 mt-1">ID: <%= user.id %></p>
+                  <p class="text-xs text-purple-600 dark:text-purple-400 font-mono">ID: <%= user.id %></p>
+                  <p class="text-[11px] text-gray-500 dark:text-gray-400">
+                    🔒 Safe attendance & GPS verification only (never grants login)
+                  </p>
+                  <div class="pt-2">
+                    <a href="/attendance" class="inline-block w-full py-2 px-4 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg">
+                      <%= (user.userType === 'teacher' || user.userType === 'admin') ? 'Open Mobile QR Attendance Scanner' : 'View My Attendance Pass' %>
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PAROT Complete Suite Shortcuts & Announcements -->
+              <div class="lg:col-span-2 space-y-6 min-w-0">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-5">
+                  <h3 class="text-base font-bold text-gray-800 dark:text-white mb-3">PAROT Study & AI Shortcuts</h3>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs font-semibold">
+                    <a href="/ParotAI" class="p-3 rounded-lg bg-purple-50 text-purple-700 dark:bg-gray-700 dark:text-purple-200 hover:bg-purple-100 transition flex items-center gap-2">
+                      <span>🤖</span><span>PAROT AI Tutor</span>
+                    </a>
+                    <a href="/Study" class="p-3 rounded-lg bg-blue-50 text-blue-700 dark:bg-gray-700 dark:text-blue-200 hover:bg-blue-100 transition flex items-center gap-2">
+                      <span>📚</span><span>Study Tools</span>
+                    </a>
+                    <a href="/Pomodoro1" class="p-3 rounded-lg bg-rose-50 text-rose-700 dark:bg-gray-700 dark:text-rose-200 hover:bg-rose-100 transition flex items-center gap-2">
+                      <span>⏱️</span><span>Pomodoro Timer</span>
+                    </a>
+                    <a href="/session" class="p-3 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-gray-700 dark:text-emerald-200 hover:bg-emerald-100 transition flex items-center gap-2">
+                      <span>🎥</span><span>Live Video Room</span>
+                    </a>
+                    <a href="/quiz" class="p-3 rounded-lg bg-amber-50 text-amber-700 dark:bg-gray-700 dark:text-amber-200 hover:bg-amber-100 transition flex items-center gap-2">
+                      <span>📝</span><span>Practice Quizzes</span>
+                    </a>
+                    <a href="/Office" class="p-3 rounded-lg bg-indigo-50 text-indigo-700 dark:bg-gray-700 dark:text-indigo-200 hover:bg-indigo-100 transition flex items-center gap-2">
+                      <span>📄</span><span>PAROT Office</span>
+                    </a>
+                  </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-5">
+                  <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-base font-bold text-gray-800 dark:text-white">Latest Announcements</h3>
+                    <a href="/Announcement" class="text-xs font-semibold text-purple-600 dark:text-purple-300 hover:underline">View All →</a>
+                  </div>
+                  <div class="space-y-2.5">
+                    <% (announcements || []).slice(0, 3).forEach(ann => { %>
+                    <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-700/60 flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <p class="text-sm font-bold text-gray-800 dark:text-white truncate"><%= ann.title %></p>
+                        <p class="text-xs text-gray-600 dark:text-gray-300 mt-0.5 line-clamp-2"><%= ann.message %></p>
+                      </div>
+                      <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200 flex-shrink-0"><%= ann.category %></span>
+                    </div>
+                    <% }) %>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <!-- Original Class Schedule Table -->
-            <div class="container mx-auto py-4">
+            <!-- Class Schedule (Responsive Mobile Day Cards + Classic Desktop Table) -->
+            <div class="min-w-0">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <h3 class="text-lg font-semibold text-gray-700 dark:text-gray-200">Class schedule</h3>
                 <% if (user.userType === 'admin' || user.userType === 'teacher') { %>
@@ -96,15 +164,15 @@
                   type="button"
                   id="aiScheduleBtn"
                   onclick="runAiSchedule()"
-                  class="bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 px-4 rounded-lg text-sm shadow transition"
+                  class="bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 px-4 rounded-lg text-xs sm:text-sm shadow transition"
                 >
-                  Generate schedule
+                  Generate schedule (AI)
                 </button>
                 <% } %>
               </div>
 
               <% if (user.userType === 'admin' || user.userType === 'teacher') { %>
-              <form action="/schedule" method="post" class="grid grid-cols-2 sm:grid-cols-6 gap-2 mb-4 p-3 bg-white dark:bg-gray-800 rounded-lg shadow text-xs">
+              <form action="/schedule" method="post" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-4 p-3 bg-white dark:bg-gray-800 rounded-lg shadow text-xs">
                 <input type="text" name="Sname" placeholder="Subject Name" required class="px-2.5 py-2 rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
                 <input type="text" name="Short" placeholder="Short (AI)" required class="px-2.5 py-2 rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
                 <select name="Day" class="px-2.5 py-2 rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white">
@@ -130,46 +198,70 @@
               </form>
               <% } %>
 
-              <div class="w-full overflow-x-auto bg-white rounded shadow dark:bg-gray-800 text-black dark:text-white">
-                <table class="table-fixed w-full min-w-[640px]">
+              <%
+                const daysList = [
+                  { key: 'sunday', label: 'Sunday', short: 'Sun' },
+                  { key: 'monday', label: 'Monday', short: 'Mon' },
+                  { key: 'tuesday', label: 'Tuesday', short: 'Tue' },
+                  { key: 'wednesday', label: 'Wednesday', short: 'Wed' },
+                  { key: 'thursday', label: 'Thursday', short: 'Thu' },
+                  { key: 'friday', label: 'Friday', short: 'Fri' },
+                  { key: 'saturday', label: 'Saturday', short: 'Sat' },
+                ];
+                const hours = [8, 9, 10, 11, 12, 13, 14];
+                function fmtHr(h) { return h === 12 ? '12:00 PM' : h > 12 ? (h - 12) + ':00 PM' : h + ':00 AM'; }
+              %>
+
+              <!-- Mobile Schedule Day Cards (md:hidden) -->
+              <div class="md:hidden space-y-3">
+                <% daysList.forEach(day => {
+                  const daySlots = table.filter(item => String(item.Day).toLowerCase() === day.key).sort((a, b) => Number(a.Time) - Number(b.Time));
+                  if (!daySlots.length) return;
+                %>
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 space-y-2">
+                  <h4 class="text-sm font-bold text-purple-700 dark:text-purple-300 uppercase"><%= day.label %></h4>
+                  <% daySlots.forEach(slot => { %>
+                  <div class="flex items-center justify-between p-2.5 rounded bg-purple-50 dark:bg-gray-700/70">
+                    <div>
+                      <p class="text-sm font-bold text-gray-900 dark:text-white"><%= slot.Sname %></p>
+                      <p class="text-xs text-gray-500 dark:text-gray-300"><%= fmtHr(Number(slot.Time)) %> · <%= slot.room || 'Hall A1' %></p>
+                    </div>
+                    <% if (user.userType === 'admin' || user.userType === 'teacher') { %>
+                    <form action="/schedule/<%= slot._id %>/delete" method="post">
+                      <button type="submit" class="text-xs text-red-500 font-bold px-2 py-1">✕</button>
+                    </form>
+                    <% } %>
+                  </div>
+                  <% }) %>
+                </div>
+                <% }) %>
+              </div>
+
+              <!-- Desktop Full Timetable (hidden md:block) -->
+              <div class="hidden md:block w-full overflow-x-auto bg-white rounded shadow dark:bg-gray-800 text-black dark:text-white">
+                <table class="table-fixed w-full">
                   <thead>
                     <tr class="border-b dark:border-gray-700">
-                      <th class="p-3 w-1/8 text-sm font-semibold">Day</th>
-                      <th class="p-3 w-1/8 text-sm font-semibold">8:00 AM</th>
-                      <th class="p-3 w-1/8 text-sm font-semibold">9:00 AM</th>
-                      <th class="p-3 w-1/8 text-sm font-semibold">10:00 AM</th>
-                      <th class="p-3 w-1/8 text-sm font-semibold">11:00 AM</th>
-                      <th class="p-3 w-1/8 text-sm font-semibold">12:00 PM</th>
-                      <th class="p-3 w-1/8 text-sm font-semibold">1:00 PM</th>
-                      <th class="p-3 w-1/8 text-sm font-semibold">2:00 PM</th>
+                      <th class="p-3 text-sm font-semibold">Day</th>
+                      <th class="p-3 text-sm font-semibold">8:00 AM</th>
+                      <th class="p-3 text-sm font-semibold">9:00 AM</th>
+                      <th class="p-3 text-sm font-semibold">10:00 AM</th>
+                      <th class="p-3 text-sm font-semibold">11:00 AM</th>
+                      <th class="p-3 text-sm font-semibold">12:00 PM</th>
+                      <th class="p-3 text-sm font-semibold">1:00 PM</th>
+                      <th class="p-3 text-sm font-semibold">2:00 PM</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <%
-                      const daysList = [
-                        { key: 'sunday', label: 'Sunday', short: 'Sun' },
-                        { key: 'monday', label: 'Monday', short: 'Mon' },
-                        { key: 'tuesday', label: 'Tuesday', short: 'Tue' },
-                        { key: 'wednesday', label: 'Wednesday', short: 'Wed' },
-                        { key: 'thursday', label: 'Thursday', short: 'Thu' },
-                        { key: 'friday', label: 'Friday', short: 'Fri' },
-                        { key: 'saturday', label: 'Saturday', short: 'Sat' },
-                      ];
-                      const hours = [8, 9, 10, 11, 12, 13, 14];
-                    %>
                     <% daysList.forEach(day => { %>
                     <tr class="border-b dark:border-gray-700">
-                      <td class="p-3 border-r dark:border-gray-700 font-semibold text-center text-sm">
-                        <span class="hidden md:inline"><%= day.label %></span>
-                        <span class="md:hidden"><%= day.short %></span>
-                      </td>
+                      <td class="p-3 border-r dark:border-gray-700 font-semibold text-center text-sm"><%= day.label %></td>
                       <% hours.forEach(hr => {
                         const slot = table.find(item => String(item.Day).toLowerCase() === day.key && Number(item.Time) === hr);
                       %>
                       <td class="p-3 border-r dark:border-gray-700 text-center text-xs relative group">
                         <% if (slot) { %>
-                          <span class="hidden md:inline font-semibold text-purple-700 dark:text-purple-300"><%= slot.Sname %></span>
-                          <span class="md:hidden font-semibold text-purple-700 dark:text-purple-300"><%= slot.Short %></span>
+                          <span class="font-semibold text-purple-700 dark:text-purple-300"><%= slot.Sname %></span>
                           <div class="text-[11px] text-gray-500 dark:text-gray-400"><%= slot.room || 'Hall A1' %></div>
                           <% if (user.userType === 'admin' || user.userType === 'teacher') { %>
                           <form action="/schedule/<%= slot._id %>/delete" method="post" class="inline">
@@ -188,33 +280,30 @@
               </div>
             </div>
           </div>
+
+          <script>
+            async function runAiSchedule() {
+              const btn = document.getElementById('aiScheduleBtn');
+              if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Generating...';
+              }
+              try {
+                await fetch('/runai');
+                if (window.parotGo) window.parotGo('/dashboard');
+                else location.reload();
+              } catch (e) {
+                if (btn) {
+                  btn.disabled = false;
+                  btn.textContent = 'Generate schedule (AI)';
+                }
+              }
+            }
+          </script>
         </main>
       </div>
     </div>
 
     <%- include('partials/chatbot') %>
-
-    <script>
-      async function runAiSchedule() {
-        const btn = document.getElementById('aiScheduleBtn');
-        if (btn) {
-          btn.disabled = true;
-          btn.textContent = 'Generating...';
-        }
-        try {
-          await fetch('/runai');
-          if (window.parotGo) {
-            window.parotGo('/dashboard');
-          } else {
-            location.reload();
-          }
-        } catch (e) {
-          if (btn) {
-            btn.disabled = false;
-            btn.textContent = 'Generate schedule';
-          }
-        }
-      }
-    </script>
   </body>
 </html>

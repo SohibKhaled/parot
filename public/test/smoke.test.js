@@ -5,6 +5,7 @@ const axios = require('axios');
 
 const { server } = require('../server');
 const { startKeepAlive, stopKeepAlive } = require('../services/keepAlive');
+const { signStudentToken } = require('../services/qrToken');
 
 async function runTests() {
   const localDbPath = path.join(__dirname, '..', 'data', 'local-db.json');
@@ -114,6 +115,45 @@ async function runTests() {
     });
     assert.strictEqual(aiRes.status, 200);
     assert(aiRes.data.reply && aiRes.data.reply.length > 10);
+
+    // 6b. QR Code Security (never logs into student account) & Teacher QR Attendance + GPS
+    const stuQrToken = signStudentToken({ id: '201901116', email: 'student@parot.edu', name: 'Sohib Khaled' });
+    const qrScanUnauth = await client().get(`/attendance/scan?token=${encodeURIComponent(stuQrToken)}`);
+    assert.strictEqual(qrScanUnauth.status, 200);
+    assert(qrScanUnauth.data.includes('Sohib Khaled'));
+    assert(qrScanUnauth.data.includes('Scan GPS Location'));
+    const scanCookie = extractCookie(qrScanUnauth);
+    const tryDashWithScan = await client(scanCookie).get('/dashboard');
+    assert.strictEqual(tryDashWithScan.status, 302);
+    assert.strictEqual(tryDashWithScan.headers.location, '/login');
+
+    const stuAttPage = await client(stuCookie).get('/attendance');
+    assert.strictEqual(stuAttPage.status, 200);
+    assert(stuAttPage.data.includes('Your Attendance QR Pass'));
+
+    const tchDemo = await client().get('/demo/teacher');
+    assert.strictEqual(tchDemo.status, 302);
+    const tchCookie = extractCookie(tchDemo);
+    const markRes = await client(tchCookie).post('/api/attendance/mark', {
+      token: stuQrToken,
+      subject: 'Math',
+      status: 'Present',
+      method: 'QR-Scan',
+      lat: 31.2456,
+      lng: 29.9665,
+      accuracyMeters: 12,
+      teacherLat: 31.2456,
+      teacherLng: 29.9665,
+    });
+    assert.strictEqual(markRes.status, 200);
+    assert.strictEqual(markRes.data.ok, true);
+    assert.strictEqual(markRes.data.record.studentId, '201901116');
+    assert.strictEqual(markRes.data.record.location.lat, 31.2456);
+
+    const tchAttPage = await client(tchCookie).get('/attendance?subject=Math');
+    assert.strictEqual(tchAttPage.status, 200);
+    assert(tchAttPage.data.includes('Mobile QR Class Attendance Scanner'));
+    assert(tchAttPage.data.includes('Math'));
 
     // 7. Admin demo & Keep-Alive monitor
     const admDemo = await client().get('/demo/admin');
