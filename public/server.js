@@ -1,516 +1,958 @@
 const path = require('path');
-const express = require('express')
-const http = require('http')
+const fs = require('fs');
+const http = require('http');
+const express = require('express');
+const session = require('express-session');
+const cookieParser = require('cookie-parser');
+const cors = require('cors');
 const moment = require('moment');
 const socketio = require('socket.io');
-const qr = require("qrcode");
-const ip = require('ip');
-require("dotenv").config();
-const ExcelJS = require('exceljs');
-const fs = require('fs');
-const fse = require('fs-extra')
-const { google } =  require("googleapis");
-const session = require('express-session');
+const qr = require('qrcode');
+const multer = require('multer');
+const requestIp = require('request-ip');
+const { google } = require('googleapis');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
+
+const dataStore = require('./services/dataStore');
+const aiService = require('./services/aiService');
+const { startKeepAlive, getKeepAliveStatus } = require('./services/keepAlive');
+
 const app = express();
-const say = require ('say');
-const cookieParser = require("cookie-parser");
-const passport = require("passport");
-const requestIp = require('request-ip')
-var multer  = require('multer');
-const LocalStrategy = require("passport-local");
-const passportLocalMongoose = require("passport-local-mongoose");
-const bodyParser = require('body-parser');
-const process = require('process');
-const { CohereClient } = require("cohere-ai");
-const mongoose = require('mongoose')
-const Student = require('./DB/student')
-const Table = require('./DB/table')
-const Subject = require('./DB/subject')
-const cors = require('cors');
-const cohere = new CohereClient({
-  token:  process.env.AI_TOKEN, // This is your trial API key
-});
-app.set("view engine", "ejs");
-app.use(bodyParser.urlencoded({ extended: true }));
-app.use(require("express-session")({
-    secret: "Rusty is a dog",
-    resave: true,
-    saveUninitialized: true
-}));
-app.use(passport.initialize());
-app.use(passport.session());
-app.use(bodyParser.json());
-app.use(cors());
-
-app.use(express.json());
-mongoose.connect(process.env.DB_KEY)
-.then(() => {
-  console.log('')
-  console.log('You are connected to the database!')
-  console.log('To stop the connection press "ctrl + C"')
-}).catch((error) => {
-  console.log(error)
-})
-app.get('/students', async(req, res) => {
-  try {
-    const students = await Student.find();
-    res.status(200).json(students);
-    studentNames = [];
-    students.forEach(student => studentNames.push(student.name , student.teacherName));
-    console.log(studentNames)
-  } catch (error) {
-    res.status(500).json({message: error.message})
-  }
-})
-app.get('/students/:_id', async(req, res) => {
-  try {
-    const {id} = req.params;
-    const student = await Student.findById(id);
-    res.status(200).json(student);
-  } catch (error) {
-    res.status(500).json({message: error.message})
-  }
-})
-////////table//////////
-app.get('/table', async(req, res) => {
-    try {
-      const table = await Table.find({});
-      res.status(200).json(table);
-      console.log(table)
-    } catch (error) {
-      res.status(500).json({message: error.message})
-    } 
-  })
-///////////subject/////////
-app.get('/subject', async(req, res) => {
-    try {
-      const subject = await Subject.find({});
-      res.status(200).json(subject);
-    } catch (error) {
-      res.status(500).json({message: error.message})
-    }
-  })
-  app.use(cookieParser());
-//////////////////
-app.use(session({
-    secret: process.env.SESSION_KEY,
-    resave: true,
-    saveUninitialized: true
-}));
-// Configure session settings
-app.get('/some-route', (req, res) => {
-    // Get the 'id' value from the session
-    const id = req.session.id;
-    // Set the 'id' value in the session
-    req.session.id = 'new-id';
-    console.log('ID from session:', id);
-    res.send('Session variable accessed and set');
-});
-// Google drive test 
-const oauth2Client = new google.auth.OAuth2(
-    process.env.CLIENT_ID,
-    process.env.CLIENT_SECRET,
-    process.env.REDIRECT_URI
-);
-// check if creds are present in json file
-// load them otherwise do nothing
-const PORT = process.env.PORT || 3000;
 const server = http.createServer(app);
-app.set('view engine', 'ejs');
-try{
-    const creds = fs.readFileSync("creds.json");
-    oauth2Client.setCredentials(JSON.parse(creds));
-}catch (err) {
-    console.log(`Error reading credentials: err`);
-}
-app.get("/auth/google" , (req , res) => {
-    const url =  oauth2Client.generateAuthUrl({ 
-        access_type: "offline", 
-        scope : ["https://www.googleapis.com/auth/userinfo.profile" ,
-         "https://www.googleapis.com/auth/drive",
-        ],  
-     });
-       res.redirect(url);
-});
-app.get('/google/redirect' , async (req ,res) => {
-    // get the code from google and exchange it for tokens   
-        const { code } = req.query;
-        const {tokens} = await oauth2Client.getToken(code);
-        oauth2Client.setCredentials({
-            access_token: tokens,
-        });
-        fs.writeFileSync("creds.json" , JSON.stringify(tokens)) ;
-        res.send("success"); 
-})
-app.get('/savetextdrive/:textt',async(req,res) => {
-    const drive =  google.drive({version:'v3' , auth :oauth2Client});
-    const sometxt = req.params.textt;
-   await drive.files.create({
-        requestBody:{
-            name :"mytextfile.txt" ,
-            mimeType:"text/plain"
-        },
-         media : {
-            mimeType  : 'text/plain' ,
-            body : sometxt
-         }
-    })
-    return "done";
-})
-// Create a new workbook
-const { GoogleGenerativeAI } = require("@google/generative-ai");
-// Access your API key as an environment variable (see "Set up your API key" above)
-const genAI = new GoogleGenerativeAI(process.env.API_KEY);
-
-async function AIschedule() {
-  // For text-only input, use the gemini-pro model
-for (i=1 ; i < 5 ; i++){
-  newtime = Math.floor(Math.random() * (15 - 8)) + 8;
-  console.log(newtime)
-
-  const timeintable = await Table.findOne({index : i});
-  timeintable.Time = newtime;
-  await timeintable.save();
-}
-}
-
-app.post('/regis', (req, res) => {
-  const qrCode = req.body.qrCode;
-
-  if (qrCode) {
-      console.log(`Received QR code: ${qrCode}`);
-      res.status(200).send({ message: 'QR code received successfully' });
-  } else {
-      res.status(400).send({ message: 'QR code is missing' });
-  }
-});
-
-async function Bot(m) {
-    // For text-only input, use the gemini-pro model
-    const model = genAI.getGenerativeModel({ model: "gemini-pro"}); 
-    const prompt = " i am a educational system named 'PAROT' the role of sening message is a student or teacher , don't give him any information about any thing other than this information 'to make a session you will go to create session page and click on create session then give your session code to your partner','to go to the Quizes you need to go to the Quiz tap on the left side of your screen', 'to go to the Assignments you need to go to the Assignments tap on the left side of your screen' and if he greets you, you can greet them back,  this is a student message => "+ m ;
-    const result = await model.generateContent(prompt);
-    const response =  result.response;
-    const text =  response.text();
-    return text;
-  }
-  async function ASKAI(m) {
-    // For text-only input, use the gemini-pro model
-    const model = genAI.getGenerativeModel({ model: "gemini-pro"}); 
-    const prompt =  m ;
-    const result = await model.generateContent(prompt);
-    const response =  result.response;
-    const text =  response.text();
-    return text;
-  }
-  module.exports = Bot;
-app.get('/runai', (req, res) => {
-    // Execute the function
-    AIschedule();
-    res.send('Function executed successfully');
-  });
- app.get('/Bot1/:message',async (req, res) => {
-    me = req.params.message;
-    // Execute the function
-   resp1 = await Bot(me);
-res.send(resp1);
-});
-app.get('/Bot2/:message',async (req, res) => {
-  me = req.params.message;
-  // Execute the function
- resp1 = await ASKAI(me);
-res.send(resp1);
-});
 const io = socketio(server);
-// Define a route to render the EJS file
+const PORT = process.env.PORT || 3000;
 
-passport.use(new LocalStrategy(Student.authenticate()));
-passport.serializeUser(Student.serializeUser());
-passport.deserializeUser(Student.deserializeUser());
+// Render runs behind a reverse proxy
+app.set('trust proxy', 1);
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
 
-app.get('/dashboard',isLoggedIn,async function  (req, res)  {
-    const table = await Table.find();
-    //const user = await Student.find();
-     res.render ('index',{
-        table: table,
-        user: req.session.user
-    } ); // Pass data to the EJS file
-});
+// Core middleware (single session setup)
+app.use(cors());
+app.use(cookieParser());
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+app.use(
+  session({
+    secret: process.env.SESSION_KEY || 'parot-educational-platform-secret-2024',
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    },
+  })
+);
 
-app.get('/room',isLoggedIn,async function  (req, res)  {
-
-  res.render ('room',{
-    user: req.session.user
-} );
-
-})
-// Pages routes
-app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname,  'landing.html'));
-});
-app.get('/ParotAI', (req, res) => {
-  res.sendFile(path.join(__dirname,  'AskAI.html'));
-});
-app.get('/quiz',isLoggedIn, function (req, res) {
-    res.sendFile(path.join(__dirname,  'quiz.html'));
-});
-app.get('/session',isLoggedIn, function (req, res) {
-  res.render ('session',{
-    user: req.session.user
-} );});
-app.get('/Payment', (req, res) => {
-    res.sendFile(path.join(__dirname,  'Payment.html'));
-});
-app.get('/forgot', (req, res) => {
-    res.sendFile(path.join(__dirname,  'forgot.html'));
-});
-app.get('/profile', (req, res) => {
-  var clientIp = requestIp.getClientIp(req)
-  console.log(clientIp)
-  res.sendFile(path.join(__dirname,  'profile.html'));
-});
-app.get('/Pomodoro1', (req, res) => {
-  res.sendFile(path.join(__dirname,  'pomodoro.html'));
-});
-app.get('/Assignment', (req, res) => {
-  res.render ('Assignment' , {
-    user: req.session.user
-})
-});
-app.get('/Announcement', (req, res) => {
-  res.sendFile(path.join(__dirname,  'Announcement.html'));
-});
-app.get('/Report', (req, res) => {
-  res.sendFile(path.join(__dirname,  'Report.html'));
-});
-app.get('/grades', (req, res) => {
-  res.render ('grades',{
-    user: req.session.user
-} );});
-app.get('/withfriends', (req, res) => {
-  res.render ('session',{
-    user: req.session.user
-} )});
-app.get('/lec' ,(req, res) => {
-  res.render ('lec',{
-    user: req.session.user
-} );});
-app.get('/Study' ,(req, res) => {
-  res.render ('study',{
-    user: req.session.user
-} );});
-app.get('/Office' ,(req, res) => {
-  res.sendFile(path.join(__dirname,  'office.html'));
-});
-app.get('/login', (req, res) => {
-  res.render("login");
-});
-app.get('/sub', (req, res) => {
-  res.render ('subject' , {
-    user: req.session.user
-})
-});
-app.get('/register',isLoggedIn, function (req, res) {
- if (req.session.user == 'admin'){
-  res.render("register");}
-  else{
-    res.redirect("/dashboard")
-  }
-});
-app.get('/404', (req, res) => {
-  res.sendFile(path.join(__dirname,  '404.html'));
-});
-
-var storage = multer.diskStorage({
-  destination: function (req, file, callback) {
-      var dir = './files';
-      if (!fs.existsSync(dir)){
-          fs.mkdirSync(dir);
-      }
-      callback(null, dir);
-  },
-  filename: function (req, file, callback) {
-      callback(null, file.originalname);
-  }
-});
-var upload = multer({storage: storage}).array('files', 12);
-
-app.post('/upload', function (req, res, next) {
-  upload(req, res, function (err) {
-      if (err) {
-        console.log(err)
-          return res.end("Something went wrong:(");
-
-      }
-      res.end("Upload completed.");
-  });
-})
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-const uploadDir = path.join(__dirname, 'files');
-app.post('/savefile',(req , res)=>{
-filesave = req.body.myFile;
-fse.move(filesave, "files/c.png", (err) => { 
-  if (err) return console.log(err); 
-  console.log(`File successfully moved!!`); 
-}); 
-})
-
-auth = false;
-idnum = 2000
-app.post("/register", async (req, res) => {
-  idnum = idnum+1 
-  idstr = idnum.toString()
-  const user = await Student.create({
-    
-    email: req.body.email,
-    password: req.body.password,
-    id: idstr
-  });
- 
-  res.redirect("/login")
-});
-app.post("/dashboard", async function(req, res){
+// Inject template locals safely on every request
+app.use(async (req, res, next) => {
+  res.locals.user = req.session?.user || null;
+  res.locals.currentPath = req.path;
   try {
-      // check if the user exists
-      const user = await Student.findOne({ email: req.body.email });
-      if (user) {
-        //check if password matches
-        const result = req.body.password === user.password;
-        if (result) {
-          req.session.user = user;
-          req.session.isLoggedIn = true;
-          req.session.save();
-           res.redirect("/dashboard")
-             } else {
-          res.status(400).json({ error: "Password doesn't match" });
-        }
-      } else {
-        res.status(400).json({ error: "Email doesn't exist" });
-      }
-    } catch (error) {
-      res.redirect("/404")
-    }
+    const anns = await dataStore.getAnnouncements();
+    res.locals.announcementsCount = anns.length;
+  } catch (e) {
+    res.locals.announcementsCount = 0;
+  }
+  next();
 });
-app.get("/logout", function (req, res) {
-  req.logout(function(err) {
-      if (err) { return next(err); }
+
+// Static assets (css, js, images, audio, uploaded files)
+app.use(express.static(path.join(__dirname, '.')));
+
+// Start DB connection (non-blocking with fast local fallback if Mongo is unreachable)
+dataStore.initDatabase().catch((err) => {
+  console.warn('[Server] DB init warning:', err.message);
+});
+
+// --- Multer file upload configuration ---
+const filesDir = path.join(__dirname, 'files');
+if (!fs.existsSync(filesDir)) {
+  fs.mkdirSync(filesDir, { recursive: true });
+}
+
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    if (!fs.existsSync(filesDir)) fs.mkdirSync(filesDir, { recursive: true });
+    cb(null, filesDir);
+  },
+  filename: function (req, file, cb) {
+    const safeName = `${Date.now()}-${file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+    cb(null, safeName);
+  },
+});
+const upload = multer({
+  storage,
+  limits: { fileSize: 20 * 1024 * 1024 },
+});
+
+// --- Auth Helpers ---
+function isLoggedIn(req, res, next) {
+  if (req.session && req.session.isLoggedIn && req.session.user) {
+    return next();
+  }
+  return res.redirect('/login');
+}
+
+function isStaff(req, res, next) {
+  const role = req.session?.user?.userType;
+  if (role === 'teacher' || role === 'admin') return next();
+  return res.redirect('/dashboard');
+}
+
+function isAdmin(req, res, next) {
+  if (req.session?.user?.userType === 'admin') return next();
+  return res.redirect('/dashboard');
+}
+
+function saveSessionAndRedirect(req, res, targetUrl) {
+  req.session.save((err) => {
+    if (err) {
+      console.error('[Session] Save error:', err);
+    }
+    res.redirect(targetUrl);
+  });
+}
+
+// =========================================================
+// Health & Render Keep-Alive Endpoints
+// =========================================================
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    service: 'PAROT Educational Platform',
+    uptimeSeconds: Math.round(process.uptime()),
+    timestamp: new Date().toISOString(),
+    storage: dataStore.getStorageStatus(),
+    keepAlive: getKeepAliveStatus(),
+  });
+});
+
+app.get('/ping', (req, res) => {
+  res.status(200).send('pong');
+});
+
+// =========================================================
+// Public Landing & Payment
+// =========================================================
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'landing.html'));
+});
+
+app.get('/Payment', (req, res) => {
+  res.sendFile(path.join(__dirname, 'Payment.html'));
+});
+
+app.get('/404', (req, res) => {
+  res.status(404).sendFile(path.join(__dirname, '404.html'));
+});
+
+// =========================================================
+// Authentication Routes (Login, Demo, Register, Forgot, Logout)
+// =========================================================
+app.get('/login', (req, res) => {
+  if (req.session?.isLoggedIn && req.session?.user) {
+    return res.redirect('/dashboard');
+  }
+  res.render('login', { error: null, success: null, email: '' });
+});
+
+async function handleLogin(req, res) {
+  try {
+    const email = String(req.body.email || '').trim();
+    const password = String(req.body.password || '');
+
+    if (!email || !password) {
+      return res.status(400).render('login', {
+        error: 'Please enter both email and password.',
+        success: null,
+        email,
+      });
+    }
+
+    const authResult = await dataStore.authenticateUser(email, password);
+    if (!authResult.ok) {
+      return res.status(401).render('login', {
+        error: authResult.message,
+        success: null,
+        email,
+      });
+    }
+
+    req.session.user = authResult.user;
+    req.session.isLoggedIn = true;
+    return saveSessionAndRedirect(req, res, '/dashboard');
+  } catch (error) {
+    console.error('[Auth] Login error:', error);
+    return res.status(500).render('login', {
+      error: 'Something went wrong while signing in. Please try again.',
+      success: null,
+      email: req.body?.email || '',
+    });
+  }
+}
+
+app.post('/dashboard', handleLogin);
+app.post('/login', handleLogin);
+
+app.get('/demo/:role', async (req, res) => {
+  try {
+    const role = String(req.params.role || 'student').toLowerCase();
+    const demoEmails = {
+      student: 'student@parot.edu',
+      teacher: 'teacher@parot.edu',
+      admin: 'admin@parot.edu',
+    };
+    const email = demoEmails[role] || demoEmails.student;
+    let user = await dataStore.findUserByEmail(email);
+
+    if (!user) {
+      user = await dataStore.createUser({
+        name: role === 'admin' ? 'PAROT Admin' : role === 'teacher' ? 'Dr. Ahmed Tawfik' : 'Sohib Khaled',
+        email,
+        password: '123456',
+        userType: ['student', 'teacher', 'admin'].includes(role) ? role : 'student',
+      });
+    }
+
+    req.session.user = dataStore.sanitizeUser(user);
+    req.session.isLoggedIn = true;
+    return saveSessionAndRedirect(req, res, '/dashboard');
+  } catch (err) {
+    console.error('[Demo] Login error:', err);
+    return res.redirect('/login');
+  }
+});
+
+app.get('/register', (req, res) => {
+  res.render('register', { error: null, success: null, formData: {} });
+});
+
+app.post('/register', async (req, res) => {
+  try {
+    const { name, email, password, confirmPassword, university, department, userType } = req.body;
+    const formData = { name, email, university, department };
+
+    if (!name || !email || !password) {
+      return res.status(400).render('register', {
+        error: 'Name, email, and password are required.',
+        success: null,
+        formData,
+      });
+    }
+
+    if (confirmPassword !== undefined && password !== confirmPassword) {
+      return res.status(400).render('register', {
+        error: 'Passwords do not match.',
+        success: null,
+        formData,
+      });
+    }
+
+    const isAdminCreating = req.session?.user?.userType === 'admin';
+    const assignedRole = isAdminCreating && userType ? userType : 'student';
+
+    const newUser = await dataStore.createUser({
+      name,
+      email,
+      password,
+      university,
+      department,
+      userType: assignedRole,
+    });
+
+    if (isAdminCreating) {
+      return res.render('register', {
+        error: null,
+        success: `Account created for ${newUser.name} (${newUser.userType})!`,
+        formData: {},
+      });
+    }
+
+    req.session.user = newUser;
+    req.session.isLoggedIn = true;
+    return saveSessionAndRedirect(req, res, '/dashboard');
+  } catch (err) {
+    return res.status(400).render('register', {
+      error: err.message || 'Unable to create account.',
+      success: null,
+      formData: req.body || {},
+    });
+  }
+});
+
+app.get('/forgot', (req, res) => {
+  res.render('forgot', { error: null, success: null });
+});
+
+app.post('/forgot', async (req, res) => {
+  try {
+    const { email, newPassword } = req.body;
+    if (!email || !newPassword || newPassword.length < 4) {
+      return res.status(400).render('forgot', {
+        error: 'Provide a valid email and a new password (at least 4 characters).',
+        success: null,
+      });
+    }
+    const updated = await dataStore.resetPasswordByEmail(email, newPassword);
+    if (!updated) {
+      return res.status(404).render('forgot', {
+        error: 'No account found with that email address.',
+        success: null,
+      });
+    }
+    return res.render('forgot', {
+      error: null,
+      success: 'Password updated successfully! You can now sign in with your new password.',
+    });
+  } catch (err) {
+    return res.status(500).render('forgot', {
+      error: 'Unable to reset password right now.',
+      success: null,
+    });
+  }
+});
+
+app.get('/logout', (req, res) => {
+  if (req.session) {
+    req.session.destroy(() => {
+      res.clearCookie('connect.sid');
       res.redirect('/login');
     });
+  } else {
+    res.redirect('/login');
+  }
 });
-function isLoggedIn(req, res, next) {
-  if (req.session.isLoggedIn) return next();
-  res.redirect("/login");
-}
-app.use(express.static(path.join(__dirname, '.')));
+
+// =========================================================
+// Dashboard & QR & Schedule
+// =========================================================
+app.get('/dashboard', isLoggedIn, async (req, res) => {
+  try {
+    const [table, subjects, assignments, grades, announcements] = await Promise.all([
+      dataStore.getTable(),
+      dataStore.getSubjects(),
+      dataStore.getAssignments(),
+      dataStore.getGrades(req.session.user),
+      dataStore.getAnnouncements(),
+    ]);
+
+    const totalScore = grades.reduce((s, g) => s + Number(g.score || 0), 0);
+    const totalMax = grades.reduce((s, g) => s + Number(g.maxScore || 100), 0);
+    const avgPercent = totalMax > 0 ? Math.round((totalScore / totalMax) * 100) : 90;
+
+    res.render('index', {
+      user: req.session.user,
+      table,
+      grades,
+      announcements,
+      stats: {
+        subjectsCount: subjects.length,
+        assignmentsCount: assignments.length,
+        avgPercent,
+        announcementsCount: announcements.length,
+      },
+    });
+  } catch (err) {
+    console.error('[Dashboard] Render error:', err);
+    res.status(500).send('Unable to load dashboard.');
+  }
+});
+
+app.get('/qr', isLoggedIn, async (req, res) => {
+  try {
+    const u = req.session.user;
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const payload = `${baseUrl}/profile?uid=${encodeURIComponent(u.id)}`;
+    const buf = await qr.toBuffer(payload, { width: 220, margin: 1 });
+    res.set('Content-Type', 'image/png');
+    res.send(buf);
+  } catch (err) {
+    res.sendFile(path.join(__dirname, 'qr_test.png'));
+  }
+});
+
+app.post('/schedule', isLoggedIn, isStaff, async (req, res) => {
+  try {
+    await dataStore.addScheduleEntry(req.body);
+  } catch (err) {
+    console.error('[Schedule] Add error:', err.message);
+  }
+  res.redirect('/dashboard');
+});
+
+app.post('/schedule/:id/delete', isLoggedIn, isStaff, async (req, res) => {
+  try {
+    await dataStore.deleteScheduleEntry(req.params.id);
+  } catch (err) {
+    console.error('[Schedule] Delete error:', err.message);
+  }
+  res.redirect('/dashboard');
+});
+
+app.get('/runai', isLoggedIn, async (req, res) => {
+  try {
+    await dataStore.randomizeScheduleTimes();
+    res.json({ ok: true, message: 'Schedule optimized' });
+  } catch (err) {
+    res.status(500).json({ ok: false, message: err.message });
+  }
+});
+
+// =========================================================
+// Lectures, Subjects & Materials
+// =========================================================
+app.get('/lec', isLoggedIn, async (req, res) => {
+  const subjects = await dataStore.getSubjects();
+  res.render('lec', { user: req.session.user, subjects });
+});
+
+app.post('/subjects', isLoggedIn, isStaff, async (req, res) => {
+  try {
+    await dataStore.createSubject({
+      name: req.body.name,
+      code: req.body.code,
+      description: req.body.description,
+      teacherName: req.session.user.name,
+    });
+  } catch (err) {
+    console.error('[Subjects] Create error:', err.message);
+  }
+  res.redirect('/lec');
+});
+
+app.get('/sub', isLoggedIn, async (req, res) => {
+  const subject = await dataStore.getSubjectBySlug(req.query.subject);
+  res.render('subject', {
+    user: req.session.user,
+    subject,
+    uploaded: Boolean(req.query.uploaded),
+  });
+});
+
+app.post('/upload', isLoggedIn, upload.array('files', 12), async (req, res) => {
+  try {
+    const uploadedFiles = req.files || [];
+    if (req.body.subjectSlug && uploadedFiles.length > 0) {
+      for (const file of uploadedFiles) {
+        await dataStore.addSubjectMaterial(req.body.subjectSlug, {
+          title: req.body.title || file.originalname,
+          type: path.extname(file.originalname).replace('.', '') || 'file',
+          fileName: file.originalname,
+          fileUrl: `files/${file.filename}`,
+          uploadedBy: req.session.user.name,
+        });
+      }
+    }
+    if (req.body.redirectTo) {
+      return res.redirect(req.body.redirectTo);
+    }
+    return res.status(200).json({ message: 'Upload completed.', files: uploadedFiles.map((f) => f.filename) });
+  } catch (err) {
+    console.error('[Upload] Error:', err);
+    return res.status(500).send('Something went wrong while uploading.');
+  }
+});
+
+// =========================================================
+// Assignments
+// =========================================================
+app.get('/Assignment', isLoggedIn, async (req, res) => {
+  const assignments = await dataStore.getAssignments();
+  res.render('Assignment', {
+    user: req.session.user,
+    assignments,
+    notice: req.query.notice || null,
+  });
+});
+
+app.post('/assignments', isLoggedIn, isStaff, upload.array('files', 4), async (req, res) => {
+  try {
+    const firstFile = (req.files && req.files[0]) || null;
+    await dataStore.createAssignment({
+      title: req.body.title,
+      subject: req.body.subject,
+      description: req.body.description,
+      dueDate: req.body.dueDate || 'Next Week',
+      fileName: firstFile ? firstFile.originalname : 'parotpdf.pdf',
+      fileUrl: firstFile ? `files/${firstFile.filename}` : 'files/parotpdf.pdf',
+      createdBy: req.session.user.name,
+    });
+    res.redirect('/Assignment?notice=' + encodeURIComponent('Assignment published successfully!'));
+  } catch (err) {
+    res.redirect('/Assignment');
+  }
+});
+
+app.post('/assignments/:id/submit', isLoggedIn, upload.array('files', 4), async (req, res) => {
+  try {
+    const firstFile = (req.files && req.files[0]) || null;
+    if (!firstFile) {
+      return res.redirect('/Assignment');
+    }
+    await dataStore.submitAssignment(req.params.id, {
+      studentEmail: req.session.user.email,
+      studentName: req.session.user.name,
+      fileName: firstFile.originalname,
+      fileUrl: `files/${firstFile.filename}`,
+    });
+    res.redirect('/Assignment?notice=' + encodeURIComponent('Your assignment submission was uploaded!'));
+  } catch (err) {
+    res.redirect('/Assignment');
+  }
+});
+
+// =========================================================
+// Grades & Quizzes
+// =========================================================
+app.get('/grades', isLoggedIn, async (req, res) => {
+  const grades = await dataStore.getGrades(req.session.user);
+  res.render('grades', { user: req.session.user, grades });
+});
+
+app.post('/grades', isLoggedIn, isStaff, async (req, res) => {
+  try {
+    await dataStore.addGrade({
+      ...req.body,
+      gradedBy: req.session.user.name,
+    });
+  } catch (err) {
+    console.error('[Grades] Save error:', err.message);
+  }
+  res.redirect('/grades');
+});
+
+app.get('/quiz', isLoggedIn, (req, res) => {
+  res.render('quiz', { user: req.session.user });
+});
+
+app.post('/api/quiz/submit', isLoggedIn, async (req, res) => {
+  try {
+    const { quizTitle, score, maxScore } = req.body;
+    const saved = await dataStore.addGrade({
+      studentEmail: req.session.user.email,
+      studentName: req.session.user.name,
+      subject: 'Programming (1)',
+      assessment: quizTitle || 'Coding Quiz',
+      score: Number(score) || 0,
+      maxScore: Number(maxScore) || 100,
+      feedback: 'Auto-graded by PAROT Quiz Engine',
+      gradedBy: 'PAROT System',
+    });
+    res.json({ ok: true, grade: saved });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// =========================================================
+// Study Tools, Pomodoro, Office & Ask AI
+// =========================================================
+app.get('/Study', isLoggedIn, (req, res) => {
+  res.render('study', { user: req.session.user });
+});
+
+app.get('/Pomodoro1', isLoggedIn, (req, res) => {
+  res.render('pomodoro', { user: req.session.user });
+});
+
+app.get('/Office', isLoggedIn, (req, res) => {
+  res.render('office', { user: req.session.user });
+});
+
+app.get('/ParotAI', isLoggedIn, (req, res) => {
+  res.render('askai', { user: req.session.user });
+});
+
+app.post('/api/bot', isLoggedIn, async (req, res) => {
+  const reply = await aiService.askNavigationBot(req.body?.message, req.session.user);
+  res.json({ reply });
+});
+
+app.post('/api/ai/ask', isLoggedIn, async (req, res) => {
+  const reply = await aiService.askStudyAI(req.body?.message, req.body?.subject || 'General');
+  res.json({ reply });
+});
+
+// Backward-compatible GET AI endpoints
+app.get('/Bot1/:message', async (req, res) => {
+  const reply = await aiService.askNavigationBot(req.params.message, req.session?.user);
+  res.send(reply);
+});
+
+app.get('/Bot2/:message', async (req, res) => {
+  const reply = await aiService.askStudyAI(req.params.message);
+  res.send(reply);
+});
+
+// =========================================================
+// Announcements, Reports, Profile & Admin
+// =========================================================
+app.get('/Announcement', isLoggedIn, async (req, res) => {
+  const announcements = await dataStore.getAnnouncements();
+  res.render('announcement', { user: req.session.user, announcements });
+});
+
+app.post('/announcements', isLoggedIn, isStaff, async (req, res) => {
+  try {
+    await dataStore.createAnnouncement({
+      title: req.body.title,
+      message: req.body.message,
+      category: req.body.category,
+      priority: req.body.priority,
+      authorName: req.session.user.name,
+      authorRole: req.session.user.userType,
+    });
+  } catch (err) {
+    console.error('[Announcements] Create error:', err.message);
+  }
+  res.redirect('/Announcement');
+});
+
+app.post('/announcements/:id/delete', isLoggedIn, isStaff, async (req, res) => {
+  await dataStore.deleteAnnouncement(req.params.id);
+  res.redirect('/Announcement');
+});
+
+app.get('/Report', isLoggedIn, async (req, res) => {
+  const reports = await dataStore.getReports();
+  res.render('report', {
+    user: req.session.user,
+    reports,
+    notice: req.query.notice || null,
+  });
+});
+
+app.post('/Report', isLoggedIn, async (req, res) => {
+  try {
+    await dataStore.createReport({
+      studentName: req.body.studentName || req.body['Student-name'] || 'Student',
+      teacherName: req.body.teacherName || req.body['Teacher-name'] || 'Teacher',
+      subject: req.body.subject || 'General',
+      message: req.body.message || req.body.Report || '',
+      createdBy: req.session.user.email,
+    });
+    res.redirect('/Report?notice=' + encodeURIComponent('Report submitted successfully!'));
+  } catch (err) {
+    res.redirect('/Report');
+  }
+});
+
+app.post('/reports/:id/status', isLoggedIn, isStaff, async (req, res) => {
+  await dataStore.updateReportStatus(req.params.id, req.body.status);
+  res.redirect('/Report');
+});
+
+app.get('/profile', isLoggedIn, (req, res) => {
+  const clientIp = requestIp.getClientIp(req);
+  if (clientIp) console.log('[Profile] Visit IP:', clientIp);
+  res.render('profile', {
+    user: req.session.user,
+    notice: req.query.notice || null,
+  });
+});
+
+app.post('/profile', isLoggedIn, async (req, res) => {
+  try {
+    const updated = await dataStore.updateUserProfile(req.session.user.email, req.body);
+    if (updated) {
+      req.session.user = updated;
+      return req.session.save(() => {
+        res.redirect('/profile?notice=' + encodeURIComponent('Profile updated successfully!'));
+      });
+    }
+    return res.redirect('/profile');
+  } catch (err) {
+    return res.redirect('/profile');
+  }
+});
+
+app.get('/admin/users', isLoggedIn, isAdmin, async (req, res) => {
+  const users = await dataStore.listUsers();
+  res.render('admin', {
+    user: req.session.user,
+    users,
+    keepAlive: getKeepAliveStatus(),
+    storage: dataStore.getStorageStatus(),
+  });
+});
+
+app.post('/admin/users/:id/role', isLoggedIn, isAdmin, async (req, res) => {
+  try {
+    await dataStore.updateUserRole(req.params.id, req.body.userType);
+  } catch (err) {
+    console.error('[Admin] Role update error:', err.message);
+  }
+  res.redirect('/admin/users');
+});
+
+// =========================================================
+// Live Video Sessions & Rooms (WebRTC + Socket.IO)
+// =========================================================
 let rooms = {};
 let socketroom = {};
 let socketname = {};
 let micSocket = {};
 let videoSocket = {};
 let roomBoard = {};
-io.on('connect', socket  => {
-    socket.on("join room", (roomid, username) => {
-        socket.join(roomid);
-        socketroom[socket.id] = roomid;
-        socketname[socket.id] = username;
-        micSocket[socket.id] = 'on';
-        videoSocket[socket.id] = 'on';
-        if (rooms[roomid] && rooms[roomid].length > 0) {
-            rooms[roomid].push(socket.id);
-            socket.to(roomid).emit('message', `${username} joined the room.`, 'Bot', moment().format(
-                "h:mm a"
-            ));
-            io.to(socket.id).emit('join room', rooms[roomid].filter(pid => pid != socket.id), socketname, micSocket, videoSocket);
-        }
-        else {
-            rooms[roomid] = [socket.id];
-            io.to(socket.id).emit('join room', null, null, null, null);
-        }
-        io.to(roomid).emit('user count', rooms[roomid].length);
+
+function getActiveRoomsSummary() {
+  return Object.entries(rooms)
+    .filter(([, members]) => Array.isArray(members) && members.length > 0)
+    .map(([id, members]) => ({ id, count: members.length }));
+}
+
+app.get('/session', isLoggedIn, (req, res) => {
+  res.render('session', {
+    user: req.session.user,
+    activeRooms: getActiveRoomsSummary(),
+  });
+});
+
+app.get('/withfriends', isLoggedIn, (req, res) => {
+  res.render('session', {
+    user: req.session.user,
+    activeRooms: getActiveRoomsSummary(),
+  });
+});
+
+app.get('/room', isLoggedIn, (req, res) => {
+  res.render('room', { user: req.session.user });
+});
+
+function broadcastAttendees(roomid) {
+  const members = rooms[roomid] || [];
+  const attendees = members.map((sid) => ({
+    id: sid,
+    name: socketname[sid] || 'Participant',
+    mic: micSocket[sid] || 'on',
+    video: videoSocket[sid] || 'on',
+  }));
+  io.to(roomid).emit('attendees', attendees);
+}
+
+io.on('connect', (socket) => {
+  socket.on('join room', (roomid, username) => {
+    if (!roomid) return;
+    socket.join(roomid);
+    socketroom[socket.id] = roomid;
+    socketname[socket.id] = username || 'Participant';
+    micSocket[socket.id] = 'on';
+    videoSocket[socket.id] = 'on';
+
+    if (rooms[roomid] && rooms[roomid].length > 0) {
+      rooms[roomid].push(socket.id);
+      socket.to(roomid).emit('message', `${socketname[socket.id]} joined the room.`, 'Bot', moment().format('h:mm a'));
+      io.to(socket.id).emit(
+        'join room',
+        rooms[roomid].filter((pid) => pid !== socket.id),
+        socketname,
+        micSocket,
+        videoSocket
+      );
+    } else {
+      rooms[roomid] = [socket.id];
+      io.to(socket.id).emit('join room', null, null, null, null);
+    }
+
+    io.to(roomid).emit('user count', rooms[roomid].length);
+    broadcastAttendees(roomid);
+  });
+
+  socket.on('action', (msg) => {
+    const rid = socketroom[socket.id];
+    if (!rid) return;
+    if (msg === 'mute') micSocket[socket.id] = 'off';
+    else if (msg === 'unmute') micSocket[socket.id] = 'on';
+    else if (msg === 'videoon') videoSocket[socket.id] = 'on';
+    else if (msg === 'videooff') videoSocket[socket.id] = 'off';
+    socket.to(rid).emit('action', msg, socket.id);
+    broadcastAttendees(rid);
+  });
+
+  socket.on('video-offer', (offer, sid) => {
+    socket.to(sid).emit('video-offer', offer, socket.id, socketname[socket.id], micSocket[socket.id], videoSocket[socket.id]);
+  });
+
+  socket.on('video-answer', (answer, sid) => {
+    socket.to(sid).emit('video-answer', answer, socket.id);
+  });
+
+  socket.on('new icecandidate', (candidate, sid) => {
+    socket.to(sid).emit('new icecandidate', candidate, socket.id);
+  });
+
+  socket.on('message', (msg, username, roomid) => {
+    io.to(roomid).emit('message', msg, username, moment().format('h:mm a'));
+  });
+
+  socket.on('getCanvas', () => {
+    const rid = socketroom[socket.id];
+    if (rid && roomBoard[rid]) {
+      socket.emit('getCanvas', roomBoard[rid]);
+    }
+  });
+
+  socket.on('draw', (newx, newy, prevx, prevy, color, size) => {
+    const rid = socketroom[socket.id];
+    if (rid) socket.to(rid).emit('draw', newx, newy, prevx, prevy, color, size);
+  });
+
+  socket.on('clearBoard', () => {
+    const rid = socketroom[socket.id];
+    if (rid) socket.to(rid).emit('clearBoard');
+  });
+
+  socket.on('store canvas', (url) => {
+    const rid = socketroom[socket.id];
+    if (rid) roomBoard[rid] = url;
+  });
+
+  socket.on('disconnect', () => {
+    const rid = socketroom[socket.id];
+    if (!rid) return;
+    const leavingName = socketname[socket.id] || 'Participant';
+
+    socket.to(rid).emit('message', `${leavingName} left the room.`, 'Bot', moment().format('h:mm a'));
+    socket.to(rid).emit('remove peer', socket.id);
+
+    if (Array.isArray(rooms[rid])) {
+      const idx = rooms[rid].indexOf(socket.id);
+      if (idx !== -1) rooms[rid].splice(idx, 1);
+
+      io.to(rid).emit('user count', rooms[rid].length);
+      broadcastAttendees(rid);
+
+      if (rooms[rid].length === 0) {
+        delete rooms[rid];
+        delete roomBoard[rid];
+      }
+    }
+
+    delete socketroom[socket.id];
+    delete socketname[socket.id];
+    delete micSocket[socket.id];
+    delete videoSocket[socket.id];
+  });
+});
+
+// =========================================================
+// Legacy JSON APIs & Google Drive OAuth (fixed & safe)
+// =========================================================
+app.get('/students', isLoggedIn, async (req, res) => {
+  try {
+    const users = await dataStore.listUsers();
+    res.status(200).json(users);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.get('/students/:_id', isLoggedIn, async (req, res) => {
+  try {
+    const student = await dataStore.findUserById(req.params._id);
+    if (!student) return res.status(404).json({ message: 'Student not found' });
+    return res.status(200).json(dataStore.sanitizeUser(student));
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+});
+
+app.get('/table', async (req, res) => {
+  try {
+    const table = await dataStore.getTable();
+    res.status(200).json(table);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.get('/subject', async (req, res) => {
+  try {
+    const subject = await dataStore.getSubjects();
+    res.status(200).json(subject);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.post('/regis', (req, res) => {
+  const qrCode = req.body.qrCode;
+  if (qrCode) {
+    res.status(200).send({ message: 'QR code received successfully' });
+  } else {
+    res.status(400).send({ message: 'QR code is missing' });
+  }
+});
+
+// Google Drive integration
+const oauth2Client = new google.auth.OAuth2(
+  process.env.CLIENT_ID,
+  process.env.CLIENT_SECRET,
+  process.env.REDIRECT_URI
+);
+
+try {
+  const credsPath = path.join(__dirname, 'creds.json');
+  if (fs.existsSync(credsPath)) {
+    const creds = fs.readFileSync(credsPath, 'utf8');
+    oauth2Client.setCredentials(JSON.parse(creds));
+  }
+} catch (err) {
+  console.warn('[GoogleOAuth] Could not load creds.json:', err.message);
+}
+
+app.get('/auth/google', (req, res) => {
+  const url = oauth2Client.generateAuthUrl({
+    access_type: 'offline',
+    scope: ['https://www.googleapis.com/auth/userinfo.profile', 'https://www.googleapis.com/auth/drive'],
+  });
+  res.redirect(url);
+});
+
+app.get('/google/redirect', async (req, res) => {
+  try {
+    const { code } = req.query;
+    const { tokens } = await oauth2Client.getToken(code);
+    oauth2Client.setCredentials(tokens);
+    fs.writeFileSync(path.join(__dirname, 'creds.json'), JSON.stringify(tokens));
+    res.send('success');
+  } catch (err) {
+    res.status(400).send('Google OAuth failed: ' + err.message);
+  }
+});
+
+app.get('/savetextdrive/:textt', async (req, res) => {
+  try {
+    const drive = google.drive({ version: 'v3', auth: oauth2Client });
+    await drive.files.create({
+      requestBody: { name: 'mytextfile.txt', mimeType: 'text/plain' },
+      media: { mimeType: 'text/plain', body: req.params.textt },
     });
-    socket.on('action', msg => {
-        if (msg == 'mute')
-            micSocket[socket.id] = 'off';
-        else if (msg == 'unmute')
-            micSocket[socket.id] = 'on';
-        else if (msg == 'videoon')
-            videoSocket[socket.id] = 'on';
-        else if (msg == 'videooff')
-            videoSocket[socket.id] = 'off';
-        socket.to(socketroom[socket.id]).emit('action', msg, socket.id);
-    })
-    socket.on('video-offer', (offer, sid) => {
-        socket.to(sid).emit('video-offer', offer, socket.id, socketname[socket.id], micSocket[socket.id], videoSocket[socket.id]);
-    })
-    socket.on('video-answer', (answer, sid) => {
-        socket.to(sid).emit('video-answer', answer, socket.id);
-    })
-    socket.on('new icecandidate', (candidate, sid) => {
-        socket.to(sid).emit('new icecandidate', candidate, socket.id);
-    })
-    socket.on('message', (msg, username, roomid) => {
-        io.to(roomid).emit('message', msg, username, moment().format(
-            "h:mm a"
-        ));
-    })
-    socket.on('getCanvas', () => {
-        if (roomBoard[socketroom[socket.id]])
-            socket.emit('getCanvas', roomBoard[socketroom[socket.id]]);
-    });
-    socket.on('draw', (newx, newy, prevx, prevy, color, size) => {
-        socket.to(socketroom[socket.id]).emit('draw', newx, newy, prevx, prevy, color, size);
-    })
-    socket.on('clearBoard', () => {
-        socket.to(socketroom[socket.id]).emit('clearBoard');
-    });
-    socket.on('store canvas', url => {
-        roomBoard[socketroom[socket.id]] = url;
-    })
-    socket.on('disconnect', () => {
-        if (!socketroom[socket.id]) return;
-        socket.to(socketroom[socket.id]).emit('message', `${socketname[socket.id]} left the chat.`, `Bot`, moment().format(
-            "h:mm a"
-        ));
-        socket.to(socketroom[socket.id]).emit('remove peer', socket.id);
-        var index = rooms[socketroom[socket.id]].indexOf(socket.id);
-        rooms[socketroom[socket.id]].splice(index, 1);
-        io.to(socketroom[socket.id]).emit('user count', rooms[socketroom[socket.id]].length);
-        delete socketroom[socket.id];
-        console.log('--------------------');
-        console.log(rooms[socketroom[socket.id]]);
-        //toDo: push socket.id out of rooms
-    });
-})
-let data =  "https://parotedu.me/profile";
-let stJson = JSON.stringify(data);
-qr.toString(stJson,{type:"terminal"},function(err,code)
-{
-    if(err) return console.log("error");
-    /*console.log(code);*/
-})
-qr.toFile("qr_test.png",stJson,function(err)
-{
-    if(err) return console.log("error");
-})
-server.listen(PORT, () => console.log(`Server is up and running on port ${PORT}`));
+    res.send('done');
+  } catch (err) {
+    res.status(500).send('Drive upload error: ' + err.message);
+  }
+});
+
+// =========================================================
+// Catch-all 404 & Error Handlers
+// =========================================================
+app.use((req, res) => {
+  res.status(404).sendFile(path.join(__dirname, '404.html'));
+});
+
+app.use((err, req, res, next) => {
+  console.error('[Server] Unhandled error:', err);
+  res.status(500).sendFile(path.join(__dirname, '404.html'));
+});
+
+if (require.main === module) {
+  server.listen(PORT, () => {
+    console.log(`PAROT Server is up and running on port ${PORT}`);
+    startKeepAlive({ port: PORT });
+  });
+}
+
+module.exports = { app, server, io };

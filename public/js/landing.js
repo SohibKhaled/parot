@@ -1,112 +1,115 @@
-const createButton = document.querySelector("#createroom");
+const createButton = document.querySelector('#createroom');
 const videoCont = document.querySelector('.video-self');
 const codeCont = document.querySelector('#roomcode');
 const joinBut = document.querySelector('#joinroom');
 const mic = document.querySelector('#mic');
 const cam = document.querySelector('#webcam');
+const statusBadge = document.querySelector('#mediaStatusBadge');
+const cameraFallback = document.querySelector('#cameraFallback');
 
-let micAllowed = 1;
-let camAllowed = 1;
+let micAllowed = true;
+let camAllowed = true;
+let currentStream = null;
 
-let mediaConstraints = { video: true, audio: true };
-
-navigator.mediaDevices.getUserMedia(mediaConstraints)
-    .then(localstream => {
-        videoCont.srcObject = localstream;
-    })
-
-function uuidv4() {
-    return 'xxyxyxxyx'.replace(/[xy]/g, function (c) {
-        var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
-        return v.toString(16);
-    });
+function stopCurrentStream() {
+  if (currentStream) {
+    currentStream.getTracks().forEach((t) => t.stop());
+    currentStream = null;
+  }
 }
 
-const createroomtext = 'Creating Room...';
+async function refreshPreview() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    if (statusBadge) statusBadge.textContent = 'Chat/Board Ready';
+    if (cameraFallback) cameraFallback.classList.remove('hidden');
+    return;
+  }
 
-createButton.addEventListener('click', (e) => {
+  stopCurrentStream();
+
+  if (!camAllowed && !micAllowed) {
+    if (videoCont) videoCont.srcObject = null;
+    if (cameraFallback) cameraFallback.classList.remove('hidden');
+    if (statusBadge) statusBadge.textContent = 'Devices Muted';
+    return;
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: camAllowed,
+      audio: micAllowed,
+    });
+    currentStream = stream;
+    if (videoCont) videoCont.srcObject = stream;
+    if (cameraFallback) cameraFallback.classList.toggle('hidden', camAllowed);
+    if (statusBadge) statusBadge.textContent = 'Devices Ready';
+  } catch (err) {
+    if (statusBadge) statusBadge.textContent = 'No Camera/Mic Detected';
+    if (cameraFallback) cameraFallback.classList.remove('hidden');
+  }
+}
+
+refreshPreview();
+
+function generateRoomCode() {
+  return 'parot-xxxx-yxxx'.replace(/[xy]/g, function (c) {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
+if (createButton) {
+  createButton.addEventListener('click', (e) => {
     e.preventDefault();
     createButton.disabled = true;
-    createButton.innerHTML = 'Creating Room';
-    createButton.classList = 'createroom-clicked';
+    createButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Creating Room...</span>';
+    stopCurrentStream();
+    location.href = `/room?room=${generateRoomCode()}`;
+  });
+}
 
-    setInterval(() => {
-        if (createButton.innerHTML < createroomtext) {
-            createButton.innerHTML = createroomtext.substring(0, createButton.innerHTML.length + 1);
-        }
-        else {
-            createButton.innerHTML = createroomtext.substring(0, createButton.innerHTML.length - 3);
-        }
-    }, 500);
-
-    //const name = nameField.value;
-    location.href = `/room?room=${uuidv4()}`;
-});
-
-joinBut.addEventListener('click', (e) => {
+if (joinBut) {
+  joinBut.addEventListener('click', (e) => {
     e.preventDefault();
-    if (codeCont.value.trim() == "") {
-        codeCont.classList.add('roomcode-error');
-        return;
+    const code = codeCont.value.trim();
+    if (!code) {
+      codeCont.classList.add('ring-2', 'ring-red-500');
+      codeCont.focus();
+      return;
     }
-    const code = codeCont.value;
-    location.href = `/room?room=${code}`;
-})
+    stopCurrentStream();
+    location.href = `/room?room=${encodeURIComponent(code)}`;
+  });
+}
 
-codeCont.addEventListener('change', (e) => {
-    e.preventDefault();
-    if (codeCont.value.trim() !== "") {
-        codeCont.classList.remove('roomcode-error');
-        return;
-    }
-})
+if (codeCont) {
+  codeCont.addEventListener('input', () => {
+    codeCont.classList.remove('ring-2', 'ring-red-500');
+  });
+  codeCont.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter' && joinBut) joinBut.click();
+  });
+}
 
-cam.addEventListener('click', () => {
-    if (camAllowed) {
-        mediaConstraints = { video: false, audio: micAllowed ? true : false };
-        navigator.mediaDevices.getUserMedia(mediaConstraints)
-            .then(localstream => {
-                videoCont.srcObject = localstream;
-            })
+if (cam) {
+  cam.addEventListener('click', () => {
+    camAllowed = !camAllowed;
+    cam.className = camAllowed
+      ? 'w-11 h-11 rounded-full bg-purple-600 text-white flex items-center justify-center hover:bg-purple-700 transition'
+      : 'w-11 h-11 rounded-full bg-red-600 text-white flex items-center justify-center hover:bg-red-700 transition';
+    cam.innerHTML = camAllowed ? '<i class="fas fa-video"></i>' : '<i class="fas fa-video-slash"></i>';
+    refreshPreview();
+  });
+}
 
-        cam.classList = "nodevice";
-        cam.innerHTML = `<i class="fas fa-video-slash"></i>`;
-        camAllowed = 0;
-    }
-    else {
-        mediaConstraints = { video: true, audio: micAllowed ? true : false };
-        navigator.mediaDevices.getUserMedia(mediaConstraints)
-            .then(localstream => {
-                videoCont.srcObject = localstream;
-            })
-
-        cam.classList = "device";
-        cam.innerHTML = `<i class="fas fa-video"></i>`;
-        camAllowed = 1;
-    }
-})
-
-mic.addEventListener('click', () => {
-    if (micAllowed) {
-        mediaConstraints = { video: camAllowed ? true : false, audio: false };
-        navigator.mediaDevices.getUserMedia(mediaConstraints)
-            .then(localstream => {
-                videoCont.srcObject = localstream;
-            })
-
-        mic.classList = "nodevice";
-        mic.innerHTML = `<i class="fas fa-microphone-slash"></i>`;
-        micAllowed = 0;
-    }
-    else {
-        mediaConstraints = { video: camAllowed ? true : false, audio: true };
-        navigator.mediaDevices.getUserMedia(mediaConstraints)
-            .then(localstream => {
-                videoCont.srcObject = localstream;
-            })
-
-        mic.innerHTML = `<i class="fas fa-microphone"></i>`;
-        mic.classList = "device";
-        micAllowed = 1;
-    }
-})
+if (mic) {
+  mic.addEventListener('click', () => {
+    micAllowed = !micAllowed;
+    mic.className = micAllowed
+      ? 'w-11 h-11 rounded-full bg-purple-600 text-white flex items-center justify-center hover:bg-purple-700 transition'
+      : 'w-11 h-11 rounded-full bg-red-600 text-white flex items-center justify-center hover:bg-red-700 transition';
+    mic.innerHTML = micAllowed ? '<i class="fas fa-microphone"></i>' : '<i class="fas fa-microphone-slash"></i>';
+    refreshPreview();
+  });
+}

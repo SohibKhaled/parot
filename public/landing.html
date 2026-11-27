@@ -5,16 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
     <link rel="icon" type="image/x-icon" href="PLogo.png">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3114076532854567"
-     crossorigin="anonymous"></script>
-    <title> Parot </title>
-    <meta name="description" content="" />
-    <meta name="keywords" content="" />
-    <meta name="author" content="" />
+    <title>PAROT - All Educational Tools in One Place</title>
+    <meta name="description" content="PAROT Educational Platform: Live Sessions, AI Tutor, Smart Scheduling, Quizzes, Grades, and Study Tools." />
+    <meta name="keywords" content="PAROT, education, LMS, video sessions, AI tutor" />
+    <meta name="author" content="PAROT" />
     <link rel="stylesheet" href="https://unpkg.com/tailwindcss@2.2.19/dist/tailwind.min.css"/>
-    <!--Replace with your tailwind.css once created-->
     <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:400,700" rel="stylesheet" />
-    <!-- Define your gradient here - use online tools to find a gradient matching your branding-->
     <style>
       .gradient {
         background: linear-gradient(90deg, #7213b5 30%, #1a54e7 100%);
@@ -24,17 +20,17 @@
     </style>
   </head>
   <body class="leading-normal tracking-normal text-white gradient" style="font-family: 'Source Sans Pro', sans-serif;">
-    <nav id="header" class="fixed w-full z-30 top-0 text-white">
+    <nav id="header" class="fixed w-full z-30 top-0 text-white transition-colors duration-200">
       <div class="w-full container mx-auto flex flex-wrap items-center justify-between mt-0 py-2">
         <div class="pl-4 flex items-center">
-                <a href="/" class="flex items-center mb-2 text-2xl font-semibold text-gray-900 dark:text-white">
-                    <img class="w-10 h-10 mr-4" src="PLogo.png" alt="logo">
+                <a href="/" class="toggleColour flex items-center mb-2 text-2xl font-bold text-white no-underline hover:no-underline">
+                    <img class="w-10 h-10 mr-3 rounded-lg bg-white p-0.5" src="PLogo.png" alt="logo">
                         PAROT
                 </a>
             
         </div>
         <div class="block lg:hidden pr-4">
-          <button id="nav-toggle" class="flex items-center p-1 text-pink-800 hover:text-gray-900 focus:outline-none focus:shadow-outline transform transition hover:scale-105 duration-300 ease-in-out">
+          <button id="nav-toggle" class="flex items-center p-1 text-white hover:text-gray-200 focus:outline-none focus:shadow-outline transform transition hover:scale-105 duration-300 ease-in-out">
             <svg class="fill-current h-6 w-6" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
               <title>Menu</title>
               <path d="M0 3h20v2H0V3zm0 6h20v2H0V9zm0 6h20v2H0v-2z" />
@@ -46,7 +42,7 @@
           </ul>
           <button
             id="navAction" onclick="location.href = '/login';"
-            class="mx-auto lg:mx-0 hover: bg-white text-gray-800 font-bold rounded-full mt-4 lg:mt-0 py-4 px-8 shadow opacity-75 focus:outline-none focus:shadow-outline transform transition hover:scale-105 duration-300 ease-in-out"
+            class="mx-auto lg:mx-0 hover:underline bg-white text-gray-800 font-bold rounded-full mt-4 lg:mt-0 py-3 px-8 shadow opacity-90 focus:outline-none focus:shadow-outline transform transition hover:scale-105 duration-300 ease-in-out"
           >
             Sign In
           </button>
@@ -402,7 +398,7 @@ easy to use from admin , teacher and student              <br />
             </h3>
             <p class="text-gray-600 mb-8">
 
-using AI in schedule genetation , chatBot and face detection             <br />
+Using AI in schedule generation, chatbot, and face detection             <br />
               <br />
 
              
@@ -448,73 +444,61 @@ using AI in schedule genetation , chatBot and face detection             <br />
     <section class="bg-white border-b py-8" id="demos">
       <div class="container mx-auto flex flex-wrap pt-4 pb-12">
         <h2 class="w-full my-2 text-5xl font-bold leading-tight text-center text-gray-800">
-          Demos
+          Live Demos
         </h2>
         <div class="w-full mb-4">
           <div class="h-1 mx-auto gradient w-64 opacity-25 my-0 py-0 rounded-t"></div>
         </div>
         <div class="w-full md:w-1/3 p-6 flex flex-col flex-grow flex-shrink">
           <div class="flex-1 bg-white rounded-t rounded-b-none overflow-hidden shadow">
-            <a href="#" class="flex flex-wrap no-underline hover:no-underline">
-              <p class="w-full text-gray-600 text-xs md:text-sm px-6">
-                School
+            <div class="flex flex-wrap p-6">
+              <p class="w-full text-purple-600 font-semibold text-xs md:text-sm">School & University</p>
+              <div class="w-full font-bold text-2xl text-gray-800 mt-1">Student Portal</div>
+              <p class="text-gray-600 text-base mt-2">
+                Access Lectures, Assignments, Grades, Quizzes, Study Tools & PAROT AI Tutor.
               </p>
-              <div class="w-full font-bold text-xl text-gray-800 px-6">
-                Student
-              </div>
-              <p class="text-gray-800 text-base px-6 mb-5">
-demo for student system full options.
-              </p>
-            </a>
+            </div>
           </div>
           <div class="flex-none mt-auto bg-white rounded-b rounded-t-none overflow-hidden shadow p-6">
             <div class="flex items-center justify-start">
-              <button onclick="location.href='/Dashboard';" class="mx-auto lg:mx-0 hover:underline gradient text-white font-bold rounded-full my-6 py-4 px-8 shadow-lg focus:outline-none focus:shadow-outline transform transition hover:scale-105 duration-300 ease-in-out">
-                Try it
+              <button onclick="location.href='/demo/student';" class="mx-auto lg:mx-0 hover:underline gradient text-white font-bold rounded-full my-4 py-3 px-8 shadow-lg focus:outline-none focus:shadow-outline transform transition hover:scale-105 duration-300 ease-in-out">
+                Launch Student Demo
               </button>
             </div>
           </div>
         </div>
         <div class="w-full md:w-1/3 p-6 flex flex-col flex-grow flex-shrink">
           <div class="flex-1 bg-white rounded-t rounded-b-none overflow-hidden shadow">
-            <a href="#" class="flex flex-wrap no-underline hover:no-underline">
-              <p class="w-full text-gray-600 text-xs md:text-sm px-6">
-                School
+            <div class="flex flex-wrap p-6">
+              <p class="w-full text-purple-600 font-semibold text-xs md:text-sm">Faculty Workspace</p>
+              <div class="w-full font-bold text-2xl text-gray-800 mt-1">Teacher Portal</div>
+              <p class="text-gray-600 text-base mt-2">
+                Host Live Video Rooms, Upload Lectures, Grade Students, Post Announcements & Reports.
               </p>
-              <div class="w-full font-bold text-xl text-gray-800 px-6">
-                Teacher
-              </div>
-              <p class="text-gray-800 text-base px-6 mb-5">
-                demo for teacher system full options.
-              </p>
-            </a>
+            </div>
           </div>
           <div class="flex-none mt-auto bg-white rounded-b rounded-t-none overflow-hidden shadow p-6">
             <div class="flex items-center justify-center">
-              <button onclick="location.href='/Dashboard';" class="mx-auto lg:mx-0 hover:underline gradient text-white font-bold rounded-full my-6 py-4 px-8 shadow-lg focus:outline-none focus:shadow-outline transform transition hover:scale-105 duration-300 ease-in-out">
-                Try it
+              <button onclick="location.href='/demo/teacher';" class="mx-auto lg:mx-0 hover:underline gradient text-white font-bold rounded-full my-4 py-3 px-8 shadow-lg focus:outline-none focus:shadow-outline transform transition hover:scale-105 duration-300 ease-in-out">
+                Launch Teacher Demo
               </button>
             </div>
           </div>
         </div>
         <div class="w-full md:w-1/3 p-6 flex flex-col flex-grow flex-shrink">
           <div class="flex-1 bg-white rounded-t rounded-b-none overflow-hidden shadow">
-            <a href="#" class="flex flex-wrap no-underline hover:no-underline">
-              <p class="w-full text-gray-600 text-xs md:text-sm px-6">
-                School
+            <div class="flex flex-wrap p-6">
+              <p class="w-full text-purple-600 font-semibold text-xs md:text-sm">Operations & Uptime</p>
+              <div class="w-full font-bold text-2xl text-gray-800 mt-1">Admin Console</div>
+              <p class="text-gray-600 text-base mt-2">
+                Manage Users & Roles, Run AI Schedule Generator, and Monitor 24/7 Keep-Alive Heartbeat.
               </p>
-              <div class="w-full font-bold text-xl text-gray-800 px-6">
-                Admin
-              </div>
-              <p class="text-gray-800 text-base px-6 mb-5">
-                demo for admin system full options.
-              </p>
-            </a>
+            </div>
           </div>
           <div class="flex-none mt-auto bg-white rounded-b rounded-t-none overflow-hidden shadow p-6">
             <div class="flex items-center justify-end">
-              <button onclick="location.href='/Dashboard';" class="mx-auto lg:mx-0 hover:underline gradient text-white font-bold rounded-full my-6 py-4 px-8 shadow-lg focus:outline-none focus:shadow-outline transform transition hover:scale-105 duration-300 ease-in-out">
-                Try it
+              <button onclick="location.href='/demo/admin';" class="mx-auto lg:mx-0 hover:underline gradient text-white font-bold rounded-full my-4 py-3 px-8 shadow-lg focus:outline-none focus:shadow-outline transform transition hover:scale-105 duration-300 ease-in-out">
+                Launch Admin Demo
               </button>
             </div>
           </div>

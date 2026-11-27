@@ -1,114 +1,158 @@
 <!DOCTYPE html>
 <html :class="{ 'theme-dark': dark }" x-data="data()" lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/x-icon" href="PLogo.png">
-    <title>Create account - Parot</title>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="../assets/css/tailwind.output.css" />
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3114076532854567"
-     crossorigin="anonymous"></script>
-    <script
-      src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js"
-      defer
-    ></script>
-    <script src="assets/js/init-alpine.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-
+    <% const pageTitle = 'Create Account'; %>
+    <%- include('partials/head') %>
   </head>
-  <body class="bg-blue-200 dark:bg-purple-900">
-    <div class="flex items-center min-h-screen p-6 bg-blue-200 dark:bg-purple-900">
-      <div
-        class="flex-1 h-full max-w-4xl mx-auto overflow-hidden bg-white rounded-lg shadow-xl dark:bg-gray-800"
-      >
-        <div class="flex flex-col overflow-y-auto md:flex-row">
-          <div class="h-32 md:h-auto md:w-1/2">
-            <img
-              aria-hidden="true"
-              class="object-cover w-full h-full dark:hidden"
-              src="assets/img/create-account-office.jpeg"
-              alt="Office"
-            />
-            <img
-              aria-hidden="true"
-              class="hidden object-cover w-full h-full dark:block"
-              src="assets/img/create-account-office-dark.jpeg"
-              alt="Office"
-            />
-          </div>
-          <div class="flex items-center justify-center p-6 sm:p-12 md:w-1/2">
-            <div class="w-full">
-              <h1
-                class="mb-4 text-xl font-semibold text-gray-700 dark:text-gray-200"
-              >
-                Create account
-              </h1>
-              <form action="/register" method="post">
-              <label class="block text-sm">
-                <span class="text-gray-700 dark:text-gray-400">Email</span>
-                <input name="email" id="email" 
-                  class="block w-full mt-1 text-sm  dark:border-gray-600 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray form-input"
-                  placeholder="ahmed@parot.com"
-                />
-              </label>
-              <label class="block mt-4 text-sm">
-                <span class="text-gray-700 dark:text-gray-400">Password</span>
-                <input name="password" id="password"
-                  class="block w-full mt-1 text-sm dark:border-gray-600 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray form-input"
-                  placeholder="***************"
-                  type="password"
-                />
-              </label>
-              <label class="block mt-4 text-sm">
-                <span class="text-gray-700 dark:text-gray-400">
-                  Confirm password
-                </span>
-                <input
-                  class="block w-full mt-1 text-sm dark:border-gray-600 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray form-input"
-                  placeholder="***************"
-                  type="password"
-                />
-              </label>
-
-              <div class="flex mt-6 text-sm">
-                <label class="flex items-center dark:text-gray-400">
-                  <input
-                    type="checkbox"
-                    class="text-purple-600 form-checkbox focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:focus:shadow-outline-gray"
-                  />
-                  <span class="ml-2">
-                    I agree to the
-                    <span class="underline">privacy policy</span>
-                  </span>
-                </label>
-              </div>
-
-              <!-- You should use a button here, as the anchor is only used for the example  -->
-              <button
-                class="block w-full px-4 py-2 mt-4 text-sm font-medium leading-5 text-center text-white transition-colors duration-150 bg-purple-600 border border-transparent rounded-lg active:bg-purple-600 hover:bg-purple-700 focus:outline-none focus:shadow-outline-purple"
-              type="submit"
-              >
-                Create account
-              </button>
-            </form>
-              <hr class="my-8" />
-
-             
-              <p class="mt-4">
-                <a
-                  class="text-sm font-medium text-purple-600 dark:text-purple-400 hover:underline"
-                  href="/login"
-                >
-                  Already have an account? Login
-                </a>
-              </p>
+  <body class="min-h-screen bg-gradient-to-br from-purple-700 via-indigo-700 to-blue-600 flex items-center justify-center p-4">
+    <div class="w-full max-w-4xl bg-white dark:bg-gray-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col md:flex-row">
+      <div class="h-40 md:h-auto md:w-5/12 relative">
+        <img
+          aria-hidden="true"
+          class="object-cover w-full h-full dark:hidden"
+          src="/assets/img/create-account-office.jpeg"
+          alt="PAROT Campus"
+        />
+        <img
+          aria-hidden="true"
+          class="hidden object-cover w-full h-full dark:block"
+          src="/assets/img/create-account-office-dark.jpeg"
+          alt="PAROT Campus"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-purple-900/70 via-transparent to-transparent flex items-end p-6">
+          <div class="text-white">
+            <div class="flex items-center gap-2 mb-1">
+              <img src="/PLogo.png" alt="PAROT" class="w-7 h-7 rounded bg-white p-0.5" />
+              <span class="font-extrabold text-xl">PAROT</span>
             </div>
+            <p class="text-xs text-purple-100">All educational tools in one unified platform.</p>
           </div>
         </div>
+      </div>
+
+      <div class="p-6 sm:p-10 md:w-7/12">
+        <div class="flex items-center justify-between mb-4">
+          <h1 class="text-2xl font-bold text-gray-800 dark:text-white">Create account</h1>
+          <% if (user && user.userType === 'admin') { %>
+          <a href="/dashboard" class="text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline">← Back to Dashboard</a>
+          <% } %>
+        </div>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+        <div class="mb-4 p-3 rounded-lg bg-red-50 dark:bg-red-900/40 border border-red-200 dark:border-red-700 text-sm text-red-700 dark:text-red-200">
+          <%= error %>
+        </div>
+        <% } %>
+
+        <% if (typeof success !== 'undefined' && success) { %>
+        <div class="mb-4 p-3 rounded-lg bg-emerald-50 dark:bg-emerald-900/40 border border-emerald-200 dark:border-emerald-700 text-sm text-emerald-700 dark:text-emerald-200">
+          <%= success %>
+        </div>
+        <% } %>
+
+        <form action="/register" method="post" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Full Name</label>
+            <input
+              name="name"
+              type="text"
+              required
+              value="<%= typeof formData !== 'undefined' && formData.name ? formData.name : '' %>"
+              class="w-full px-3.5 py-2.5 text-sm bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+              placeholder="e.g. Sohib Khaled"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+            <input
+              name="email"
+              type="email"
+              required
+              value="<%= typeof formData !== 'undefined' && formData.email ? formData.email : '' %>"
+              class="w-full px-3.5 py-2.5 text-sm bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+              placeholder="ahmed@parot.edu"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">University / Organization</label>
+              <input
+                name="university"
+                type="text"
+                value="<%= typeof formData !== 'undefined' && formData.university ? formData.university : 'Pharos University' %>"
+                class="w-full px-3.5 py-2.5 text-sm bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Department</label>
+              <input
+                name="department"
+                type="text"
+                value="<%= typeof formData !== 'undefined' && formData.department ? formData.department : 'Computer Science' %>"
+                class="w-full px-3.5 py-2.5 text-sm bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+              />
+            </div>
+          </div>
+
+          <% if (user && user.userType === 'admin') { %>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Account Role</label>
+            <select
+              name="userType"
+              class="w-full px-3.5 py-2.5 text-sm bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+            >
+              <option value="student">Student</option>
+              <option value="teacher">Teacher</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <% } %>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Password</label>
+              <input
+                name="password"
+                type="password"
+                required
+                minlength="4"
+                class="w-full px-3.5 py-2.5 text-sm bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                placeholder="••••••••"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Confirm Password</label>
+              <input
+                name="confirmPassword"
+                type="password"
+                required
+                minlength="4"
+                class="w-full px-3.5 py-2.5 text-sm bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                placeholder="••••••••"
+              />
+            </div>
+          </div>
+
+          <label class="flex items-center text-xs text-gray-600 dark:text-gray-400">
+            <input type="checkbox" required class="w-4 h-4 text-purple-600 rounded mr-2" />
+            I agree to the PAROT privacy policy & academic terms
+          </label>
+
+          <button
+            type="submit"
+            class="w-full py-2.5 px-4 text-sm font-semibold text-white parot-gradient rounded-lg shadow-md hover:opacity-95 transition"
+          >
+            Create Account
+          </button>
+        </form>
+
+        <hr class="my-5 border-gray-200 dark:border-gray-700" />
+        <p class="text-sm text-center text-gray-500 dark:text-gray-400">
+          Already have an account?
+          <a href="/login" class="font-semibold text-purple-600 dark:text-purple-400 hover:underline">Sign in</a>
+        </p>
       </div>
     </div>
   </body>

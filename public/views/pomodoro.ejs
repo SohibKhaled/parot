@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html :class="{ 'theme-dark': dark }" x-data="data()" lang="en">
+  <head>
+    <% const pageTitle = 'Pomodoro Timer'; %>
+    <%- include('partials/head') %>
+    <style>
+      .base-timer { position: relative; width: 260px; height: 260px; }
+      .base-timer__svg { transform: scaleX(-1); }
+      .base-timer__circle { fill: none; stroke: none; }
+      .base-timer__path-elapsed { stroke-width: 7px; stroke: rgba(156,163,175,0.3); }
+      .base-timer__path-remaining { stroke-width: 7px; stroke-linecap: round; transform: rotate(90deg); transform-origin: center; transition: 0.5s linear all; fill-rule: nonzero; stroke: currentColor; }
+      .base-timer__label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 800; }
+    </style>
+  </head>
+  <body class="bg-gray-50 dark:bg-gray-900">
+    <div class="flex h-screen" :class="{ 'overflow-hidden': isSideMenuOpen }">
+      <% const activePage = 'study'; %>
+      <%- include('partials/sidebar') %>
+
+      <div class="flex flex-col flex-1 w-full overflow-hidden">
+        <%- include('partials/header') %>
+
+        <main class="h-full overflow-y-auto p-6 flex items-center justify-center">
+          <div class="w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-8 text-center space-y-6">
+            <div class="flex items-center justify-between">
+              <a href="/Study" class="text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline">← Back to Study Tools</a>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200">
+                Sessions: <span id="sessionCount">0</span>
+              </span>
+            </div>
+
+            <div class="flex justify-center gap-2">
+              <button type="button" onclick="setMode(25, 'Focus')" class="mode-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-purple-600 text-white" data-mode="Focus">Focus (25m)</button>
+              <button type="button" onclick="setMode(5, 'Short Break')" class="mode-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200" data-mode="Short Break">Short (5m)</button>
+              <button type="button" onclick="setMode(15, 'Long Break')" class="mode-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200" data-mode="Long Break">Long (15m)</button>
+            </div>
+
+            <div class="flex justify-center">
+              <div class="base-timer">
+                <svg class="base-timer__svg" viewBox="0 0 100 100">
+                  <g class="base-timer__circle">
+                    <circle class="base-timer__path-elapsed" cx="50" cy="50" r="45"></circle>
+                    <path id="timer-ring" stroke-dasharray="283" class="base-timer__path-remaining text-purple-600" d="M 50, 50 m -45, 0 a 45,45 0 1,0 90,0 a 45,45 0 1,0 -90,0"></path>
+                  </g>
+                </svg>
+                <span id="timer-label" class="base-timer__label text-gray-900 dark:text-white">25:00</span>
+              </div>
+            </div>
+
+            <div class="flex justify-center gap-3">
+              <button type="button" onclick="startTimer()" id="startBtn" class="px-5 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition">Start</button>
+              <button type="button" onclick="pauseTimer()" class="px-5 py-2.5 text-sm font-semibold text-white bg-amber-500 hover:bg-amber-600 rounded-xl transition">Pause</button>
+              <button type="button" onclick="resetTimer()" class="px-5 py-2.5 text-sm font-semibold text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 rounded-xl transition">Reset</button>
+            </div>
+
+            <div class="pt-4 border-t border-gray-200 dark:border-gray-700 flex items-center justify-center gap-3">
+              <span class="text-sm font-medium text-gray-700 dark:text-gray-300">🌧️ Ambient Rain Sound</span>
+              <input type="checkbox" id="rainToggle" class="w-5 h-5 accent-purple-600 cursor-pointer" />
+              <audio id="rainAudio" loop src="/study.mp3"></audio>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script>
+      const FULL_DASH = 283;
+      let totalSeconds = 25 * 60;
+      let remainingSeconds = totalSeconds;
+      let currentMode = 'Focus';
+      let timerId = null;
+      let completedSessions = 0;
+
+      const labelEl = document.getElementById('timer-label');
+      const ringEl = document.getElementById('timer-ring');
+      const rainToggle = document.getElementById('rainToggle');
+      const rainAudio = document.getElementById('rainAudio');
+
+      rainToggle.addEventListener('change', () => {
+        if (rainToggle.checked) rainAudio.play().catch(() => {});
+        else rainAudio.pause();
+      });
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${m}:${s < 10 ? '0' : ''}${s}`;
+      }
+
+      function updateDisplay() {
+        labelEl.textContent = formatTime(remainingSeconds);
+        document.title = `${formatTime(remainingSeconds)} · ${currentMode} · PAROT`;
+        const fraction = totalSeconds > 0 ? remainingSeconds / totalSeconds : 0;
+        ringEl.setAttribute('stroke-dasharray', `${(fraction * FULL_DASH).toFixed(0)} 283`);
+      }
+
+      function setMode(mins, modeName) {
+        pauseTimer();
+        currentMode = modeName;
+        totalSeconds = mins * 60;
+        remainingSeconds = totalSeconds;
+        document.querySelectorAll('.mode-btn').forEach((btn) => {
+          const active = btn.dataset.mode === modeName;
+          btn.className = active
+            ? 'mode-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-purple-600 text-white'
+            : 'mode-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200';
+        });
+        updateDisplay();
+      }
+
+      function startTimer() {
+        if (timerId !== null) return; // Prevent duplicate intervals
+        timerId = setInterval(() => {
+          if (remainingSeconds <= 0) {
+            pauseTimer();
+            if (currentMode === 'Focus') {
+              completedSessions += 1;
+              document.getElementById('sessionCount').textContent = String(completedSessions);
+              setMode(5, 'Short Break');
+            } else {
+              setMode(25, 'Focus');
+            }
+            return;
+          }
+          remainingSeconds -= 1;
+          updateDisplay();
+        }, 1000);
+      }
+
+      function pauseTimer() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function resetTimer() {
+        pauseTimer();
+        remainingSeconds = totalSeconds;
+        updateDisplay();
+      }
+
+      updateDisplay();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html :class="{ 'theme-dark': dark }" x-data="data()" lang="en">
+  <head>
+    <% const pageTitle = 'Ask PAROT AI'; %>
+    <%- include('partials/head') %>
+  </head>
+  <body class="bg-gray-50 dark:bg-gray-900">
+    <div class="flex h-screen" :class="{ 'overflow-hidden': isSideMenuOpen }">
+      <% const activePage = 'ai'; %>
+      <%- include('partials/sidebar') %>
+
+      <div class="flex flex-col flex-1 w-full overflow-hidden">
+        <%- include('partials/header') %>
+
+        <main class="flex-1 overflow-hidden p-4 sm:p-6 flex flex-col">
+          <div class="container mx-auto max-w-5xl flex-1 flex flex-col bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <!-- Header bar -->
+            <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gray-50/70 dark:bg-gray-800">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl parot-gradient text-white flex items-center justify-center font-bold">AI</div>
+                <div>
+                  <h1 class="text-base font-bold text-gray-900 dark:text-white">PAROT Study AI Tutor</h1>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">Ask questions about Programming, Math, English, Arabic, or Exam Prep</p>
+                </div>
+              </div>
+              <select id="subjectSelect" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-800 dark:text-white">
+                <option value="General">General Study</option>
+                <option value="Programming (1)">Programming (1)</option>
+                <option value="Math">Mathematics</option>
+                <option value="English">English</option>
+                <option value="Arabic">Arabic</option>
+              </select>
+            </div>
+
+            <!-- Prompt chips -->
+            <div class="px-4 py-2.5 border-b border-gray-100 dark:border-gray-700 flex flex-wrap gap-2 bg-white dark:bg-gray-800">
+              <button type="button" onclick="usePrompt('Explain the difference between HTTP GET and POST with an example')" class="text-xs px-3 py-1 rounded-full bg-purple-50 text-purple-700 hover:bg-purple-100 dark:bg-gray-700 dark:text-purple-300 transition">
+                HTTP GET vs POST
+              </button>
+              <button type="button" onclick="usePrompt('How does the Pomodoro technique improve study retention?')" class="text-xs px-3 py-1 rounded-full bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-gray-700 dark:text-blue-300 transition">
+                Pomodoro Technique
+              </button>
+              <button type="button" onclick="usePrompt('Give me 3 practice tips for solving Linear Algebra matrices')" class="text-xs px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-gray-700 dark:text-emerald-300 transition">
+                Matrix Study Tips
+              </button>
+            </div>
+
+            <!-- Messages -->
+            <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-gray-50 dark:bg-gray-900">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-full parot-gradient text-white flex items-center justify-center text-xs font-bold flex-shrink-0">AI</div>
+                <div class="max-w-[80%] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl rounded-tl-none px-4 py-3 text-sm text-gray-800 dark:text-gray-200 shadow-sm">
+                  Hello <strong><%= user.name %></strong>! I am PAROT AI Tutor. Ask me any question about your courses, homework, or concepts you want explained step-by-step.
+                </div>
+              </div>
+            </div>
+
+            <!-- Input -->
+            <div class="p-3 sm:p-4 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 flex items-center gap-3">
+              <input
+                id="ai-user-input"
+                type="text"
+                placeholder="Ask a study question..."
+                class="flex-1 px-4 py-2.5 text-sm bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500"
+              />
+              <button
+                id="ai-send-btn"
+                type="button"
+                onclick="sendAiMessage()"
+                class="px-5 py-2.5 text-sm font-semibold text-white parot-gradient rounded-xl shadow hover:opacity-95 transition flex items-center gap-2"
+              >
+                <span>Send</span>
+              </button>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script>
+      const inputEl = document.getElementById('ai-user-input');
+      const messagesEl = document.getElementById('ai-chat-messages');
+      const subjectEl = document.getElementById('subjectSelect');
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function usePrompt(text) {
+        inputEl.value = text;
+        sendAiMessage();
+      }
+
+      function appendAiBubble(sender, text, isUser) {
+        const wrap = document.createElement('div');
+        wrap.className = isUser ? 'flex items-start justify-end gap-3' : 'flex items-start gap-3';
+        const safe = escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+
+        wrap.innerHTML = isUser
+          ? `<div class="max-w-[80%] bg-purple-600 text-white rounded-2xl rounded-tr-none px-4 py-3 text-sm shadow-sm">${safe}</div>
+             <div class="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold flex-shrink-0">You</div>`
+          : `<div class="w-9 h-9 rounded-full parot-gradient text-white flex items-center justify-center text-xs font-bold flex-shrink-0">AI</div>
+             <div class="max-w-[80%] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl rounded-tl-none px-4 py-3 text-sm text-gray-800 dark:text-gray-200 shadow-sm">${safe}</div>`;
+
+        messagesEl.appendChild(wrap);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      async function sendAiMessage() {
+        const message = inputEl.value.trim();
+        if (!message) return;
+        appendAiBubble('You', message, true);
+        inputEl.value = '';
+
+        const loading = document.createElement('div');
+        loading.className = 'text-xs text-gray-400 italic pl-12';
+        loading.textContent = 'PAROT AI is thinking...';
+        messagesEl.appendChild(loading);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+
+        try {
+          const res = await fetch('/api/ai/ask', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message, subject: subjectEl.value }),
+          });
+          const data = await res.json();
+          loading.remove();
+          appendAiBubble('AI', data.reply || 'Sorry, I could not generate a response.', false);
+        } catch (err) {
+          loading.remove();
+          appendAiBubble('AI', 'Connection error. Please try again.', false);
+        }
+      }
+
+      inputEl.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') sendAiMessage();
+      });
+    </script>
+  </body>
+</html>

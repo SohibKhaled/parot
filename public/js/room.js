@@ -1,719 +1,479 @@
 const socket = io();
-const myvideo = document.querySelector("#vd1");
-const roomid = params.get("room");
-let username;
-const chatRoom = document.querySelector('.chat-cont');
+const myvideo = document.querySelector('#vd1');
+const roomid = params.get('room');
+let username = 'Guest';
+const chatRoom = document.querySelector('#chat-panel');
+const attendeesPanel = document.querySelector('#attendees-panel');
+const chatInputBar = document.querySelector('#chat-input-bar');
+const tabChats = document.querySelector('#tab-chats');
+const tabAttendees = document.querySelector('#tab-attendees');
+const attCount = document.querySelector('#att-count');
 const sendButton = document.querySelector('.chat-send');
 const messageField = document.querySelector('.chat-input');
 const videoContainer = document.querySelector('#vcont');
-const overlayContainer = document.querySelector('#overlay')
+const overlayContainer = document.querySelector('#overlay');
 const continueButt = document.querySelector('.continue-name');
 const nameField = document.querySelector('#name-field');
 const videoButt = document.querySelector('.novideo');
 const audioButt = document.querySelector('.audio');
 const cutCall = document.querySelector('.cutcall');
 const screenShareButt = document.querySelector('.screenshare');
-const whiteboardButt = document.querySelector('.board-icon')
+const whiteboardButt = document.querySelector('.board-icon');
 
-//whiteboard js start
+// Whiteboard
 const whiteboardCont = document.querySelector('.whiteboard-cont');
-const canvas = document.querySelector("#whiteboard");
+const canvas = document.querySelector('#whiteboard');
 const ctx = canvas.getContext('2d');
 
-let boardVisisble = false;
-
+let boardVisible = false;
 whiteboardCont.style.visibility = 'hidden';
 
-let isDrawing = 0;
+let isDrawing = false;
 let x = 0;
 let y = 0;
-let color = "black";
+let color = 'black';
 let drawsize = 3;
-let colorRemote = "black";
-let drawsizeRemote = 3;
 
-function fitToContainer(canvas) {
-    canvas.style.width = '100%';
-    canvas.style.height = '100%';
-    canvas.width = canvas.offsetWidth;
-    canvas.height = canvas.offsetHeight;
+function fitToContainer(el) {
+  el.style.width = '100%';
+  el.style.height = '100%';
+  el.width = el.offsetWidth || 800;
+  el.height = el.offsetHeight || 500;
 }
 
 fitToContainer(canvas);
 
-//getCanvas call is under join room call
-socket.on('getCanvas', url => {
-    let img = new Image();
-    img.onload = start;
-    img.src = url;
-
-    function start() {
-        ctx.drawImage(img, 0, 0);
-    }
-
-    console.log('got canvas', url)
-})
+socket.on('getCanvas', (url) => {
+  if (!url) return;
+  const img = new Image();
+  img.onload = () => ctx.drawImage(img, 0, 0);
+  img.src = url;
+});
 
 function setColor(newcolor) {
-    color = newcolor;
-    drawsize = 3;
+  color = newcolor;
+  drawsize = 3;
 }
 
 function setEraser() {
-    color = "white";
-    drawsize = 10;
+  color = 'white';
+  drawsize = 14;
 }
 
-//might remove this
-function reportWindowSize() {
-    fitToContainer(canvas);
+function downloadBoard() {
+  const link = document.createElement('a');
+  link.download = `parot-whiteboard-${roomid}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
 }
 
-window.onresize = reportWindowSize;
-//
+window.onresize = () => fitToContainer(canvas);
 
 function clearBoard() {
-    if (window.confirm('Are you sure you want to clear board? This cannot be undone')) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        socket.emit('store canvas', canvas.toDataURL());
-        socket.emit('clearBoard');
-    }
-    else return;
+  if (window.confirm('Are you sure you want to clear board? This cannot be undone')) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    socket.emit('store canvas', canvas.toDataURL());
+    socket.emit('clearBoard');
+  }
 }
 
 socket.on('clearBoard', () => {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-})
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+});
 
-function draw(newx, newy, oldx, oldy) {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = drawsize;
-    ctx.beginPath();
-    ctx.moveTo(oldx, oldy);
-    ctx.lineTo(newx, newy);
-    ctx.stroke();
-    ctx.closePath();
-
-    socket.emit('store canvas', canvas.toDataURL());
-
+function drawLine(newx, newy, oldx, oldy, strokeColor, strokeWidth) {
+  ctx.strokeStyle = strokeColor;
+  ctx.lineWidth = strokeWidth;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(oldx, oldy);
+  ctx.lineTo(newx, newy);
+  ctx.stroke();
+  ctx.closePath();
 }
 
-function drawRemote(newx, newy, oldx, oldy) {
-    ctx.strokeStyle = colorRemote;
-    ctx.lineWidth = drawsizeRemote;
-    ctx.beginPath();
-    ctx.moveTo(oldx, oldy);
-    ctx.lineTo(newx, newy);
-    ctx.stroke();
-    ctx.closePath();
+canvas.addEventListener('mousedown', (e) => {
+  x = e.offsetX;
+  y = e.offsetY;
+  isDrawing = true;
+});
 
+canvas.addEventListener('mousemove', (e) => {
+  if (!isDrawing) return;
+  drawLine(e.offsetX, e.offsetY, x, y, color, drawsize);
+  socket.emit('draw', e.offsetX, e.offsetY, x, y, color, drawsize);
+  socket.emit('store canvas', canvas.toDataURL());
+  x = e.offsetX;
+  y = e.offsetY;
+});
+
+window.addEventListener('mouseup', () => {
+  isDrawing = false;
+});
+
+socket.on('draw', (newX, newY, prevX, prevY, remoteColor, remoteSize) => {
+  drawLine(newX, newY, prevX, prevY, remoteColor, remoteSize);
+});
+
+// Tabs: Chats / Attendees
+tabChats.addEventListener('click', () => {
+  chatRoom.classList.remove('hidden');
+  chatInputBar.classList.remove('hidden');
+  attendeesPanel.classList.add('hidden');
+  tabChats.classList.add('font-bold', 'text-purple-700');
+  tabAttendees.classList.remove('font-bold', 'text-purple-700');
+});
+
+tabAttendees.addEventListener('click', () => {
+  attendeesPanel.classList.remove('hidden');
+  chatRoom.classList.add('hidden');
+  chatInputBar.classList.add('hidden');
+  tabAttendees.classList.add('font-bold', 'text-purple-700');
+  tabChats.classList.remove('font-bold', 'text-purple-700');
+});
+
+function renderAttendees(list) {
+  if (!Array.isArray(list)) return;
+  if (attCount) attCount.textContent = String(list.length);
+  attendeesPanel.innerHTML = '';
+  list.forEach((p) => {
+    const row = document.createElement('div');
+    row.className = 'flex items-center justify-between p-2.5 rounded-lg bg-gray-100 text-sm';
+    const nameEl = document.createElement('span');
+    nameEl.className = 'font-semibold text-gray-800';
+    nameEl.textContent = p.name + (p.id === socket.id ? ' (You)' : '');
+    const icons = document.createElement('span');
+    icons.className = 'text-xs text-gray-500 space-x-2';
+    icons.innerHTML = `<i class="fas ${p.mic === 'on' ? 'fa-microphone text-emerald-600' : 'fa-microphone-slash text-red-500'}"></i> <i class="fas ${p.video === 'on' ? 'fa-video text-emerald-600' : 'fa-video-slash text-red-500'}"></i>`;
+    row.appendChild(nameEl);
+    row.appendChild(icons);
+    attendeesPanel.appendChild(row);
+  });
 }
 
-canvas.addEventListener('mousedown', e => {
-    x = e.offsetX;
-    y = e.offsetY;
-    isDrawing = 1;
-})
+socket.on('attendees', renderAttendees);
 
-canvas.addEventListener('mousemove', e => {
-    if (isDrawing) {
-        draw(e.offsetX, e.offsetY, x, y);
-        socket.emit('draw', e.offsetX, e.offsetY, x, y, color, drawsize);
-        x = e.offsetX;
-        y = e.offsetY;
-    }
-})
-
-window.addEventListener('mouseup', e => {
-    if (isDrawing) {
-        isDrawing = 0;
-    }
-})
-
-socket.on('draw', (newX, newY, prevX, prevY, color, size) => {
-    colorRemote = color;
-    drawsizeRemote = size;
-    drawRemote(newX, newY, prevX, prevY);
-})
-
-//whiteboard js end
-
+// Media & WebRTC
 let videoAllowed = 1;
 let audioAllowed = 1;
-
 let micInfo = {};
 let videoInfo = {};
-
-let videoTrackReceived = {};
-
-let mymuteicon = document.querySelector("#mymuteicon");
+const mymuteicon = document.querySelector('#mymuteicon');
+const myvideooff = document.querySelector('#myvideooff');
 mymuteicon.style.visibility = 'hidden';
-
-let myvideooff = document.querySelector("#myvideooff");
 myvideooff.style.visibility = 'hidden';
 
-const configuration = { iceServers: [{ urls: "stun:stun.stunprotocol.org" }] }
+const configuration = {
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun.stunprotocol.org' },
+  ],
+};
 
 const mediaConstraints = { video: true, audio: true };
 let connections = {};
 let cName = {};
 let audioTrackSent = {};
 let videoTrackSent = {};
-let mystream, myscreenshare;
-document.querySelector('.roomcode').innerHTML = `${roomid}`
+let mystream = null;
+
+document.querySelector('.roomcode').textContent = roomid;
+
 function CopyClassText() {
-    var textToCopy = document.querySelector('.roomcode');
-    var currentRange;
-    if (document.getSelection().rangeCount > 0) {
-        currentRange = document.getSelection().getRangeAt(0);
-        window.getSelection().removeRange(currentRange);
-    }
-    else {
-        currentRange = false;
-    }
-
-    var CopyRange = document.createRange();
-    CopyRange.selectNode(textToCopy);
-    window.getSelection().addRange(CopyRange);
-    document.execCommand("copy");
-
-    window.getSelection().removeRange(CopyRange);
-
-    if (currentRange) {
-        window.getSelection().addRange(currentRange);
-    }
-
-    document.querySelector(".copycode-button").textContent = "Copied!"
-    setTimeout(()=>{
-        document.querySelector(".copycode-button").textContent = "Copy Code";
-    }, 5000);
+  const btn = document.querySelector('.copycode-button');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(roomid).catch(() => {});
+  }
+  btn.textContent = 'Copied!';
+  setTimeout(() => {
+    btn.textContent = 'Copy Code';
+  }, 3000);
 }
-
 
 continueButt.addEventListener('click', () => {
-    if (nameField.value == '') return;
-    username = nameField.value;
-    overlayContainer.style.visibility = 'hidden';
-    document.querySelector("#myname").innerHTML = `${username} (You)`;
-    socket.emit("join room", roomid, username);
-
-})
-
-nameField.addEventListener("keyup", function (event) {
-    if (event.keyCode === 13) {
-        event.preventDefault();
-        continueButt.click();
-    }
+  if (!nameField.value.trim()) return;
+  username = nameField.value.trim();
+  overlayContainer.style.visibility = 'hidden';
+  document.querySelector('#myname').textContent = `${username} (You)`;
+  socket.emit('join room', roomid, username);
 });
 
-socket.on('user count', count => {
-    if (count > 1) {
-        videoContainer.className = 'video-cont';
-    }
-    else {
-        videoContainer.className = 'video-cont-single';
-    }
-})
-
-let peerConnection;
-
-function handleGetUserMediaError(e) {
-    switch (e.name) {
-        case "NotFoundError":
-            alert("Unable to open your call because no camera and/or microphone" +
-                "were found.");
-            break;
-        case "SecurityError":
-        case "PermissionDeniedError":
-            break;
-        default:
-            alert("Error opening your camera and/or microphone: " + e.message);
-            break;
-    }
-
-}
-
-
-function reportError(e) {
-    console.log(e);
-    return;
-}
-
-
-function startCall() {
-
-    navigator.mediaDevices.getUserMedia(mediaConstraints)
-        .then(localStream => {
-            myvideo.srcObject = localStream;
-            myvideo.muted = true;
-
-            localStream.getTracks().forEach(track => {
-                for (let key in connections) {
-                    connections[key].addTrack(track, localStream);
-                    if (track.kind === 'audio')
-                        audioTrackSent[key] = track;
-                    else
-                        videoTrackSent[key] = track;
-                }
-            })
-
-        })
-        .catch(handleGetUserMediaError);
-
-
-}
-
-function handleVideoOffer(offer, sid, cname, micinf, vidinf) {
-
-    cName[sid] = cname;
-    console.log('video offered recevied');
-    micInfo[sid] = micinf;
-    videoInfo[sid] = vidinf;
-    connections[sid] = new RTCPeerConnection(configuration);
-
-    connections[sid].onicecandidate = function (event) {
-        if (event.candidate) {
-            console.log('icecandidate fired');
-            socket.emit('new icecandidate', event.candidate, sid);
-        }
-    };
-
-    connections[sid].ontrack = function (event) {
-
-        if (!document.getElementById(sid)) {
-            console.log('track event fired')
-            let vidCont = document.createElement('div');
-            let newvideo = document.createElement('video');
-            let name = document.createElement('div');
-            let muteIcon = document.createElement('div');
-            let videoOff = document.createElement('div');
-            videoOff.classList.add('video-off');
-            muteIcon.classList.add('mute-icon');
-            name.classList.add('nametag');
-            name.innerHTML = `${cName[sid]}`;
-            vidCont.id = sid;
-            muteIcon.id = `mute${sid}`;
-            videoOff.id = `vidoff${sid}`;
-            muteIcon.innerHTML = `<i class="fas fa-microphone-slash"></i>`;
-            videoOff.innerHTML = 'Video Off'
-            vidCont.classList.add('video-box');
-            newvideo.classList.add('video-frame');
-            newvideo.autoplay = true;
-            newvideo.playsinline = true;
-            newvideo.id = `video${sid}`;
-            newvideo.srcObject = event.streams[0];
-
-            if (micInfo[sid] == 'on')
-                muteIcon.style.visibility = 'hidden';
-            else
-                muteIcon.style.visibility = 'visible';
-
-            if (videoInfo[sid] == 'on')
-                videoOff.style.visibility = 'hidden';
-            else
-                videoOff.style.visibility = 'visible';
-
-            vidCont.appendChild(newvideo);
-            vidCont.appendChild(name);
-            vidCont.appendChild(muteIcon);
-            vidCont.appendChild(videoOff);
-
-            videoContainer.appendChild(vidCont);
-
-        }
-
-
-    };
-
-    connections[sid].onremovetrack = function (event) {
-        if (document.getElementById(sid)) {
-            document.getElementById(sid).remove();
-            console.log('removed a track');
-        }
-    };
-
-    connections[sid].onnegotiationneeded = function () {
-
-        connections[sid].createOffer()
-            .then(function (offer) {
-                return connections[sid].setLocalDescription(offer);
-            })
-            .then(function () {
-
-                socket.emit('video-offer', connections[sid].localDescription, sid);
-
-            })
-            .catch(reportError);
-    };
-
-    let desc = new RTCSessionDescription(offer);
-
-    connections[sid].setRemoteDescription(desc)
-        .then(() => { return navigator.mediaDevices.getUserMedia(mediaConstraints) })
-        .then((localStream) => {
-
-            localStream.getTracks().forEach(track => {
-                connections[sid].addTrack(track, localStream);
-                console.log('added local stream to peer')
-                if (track.kind === 'audio') {
-                    audioTrackSent[sid] = track;
-                    if (!audioAllowed)
-                        audioTrackSent[sid].enabled = false;
-                }
-                else {
-                    videoTrackSent[sid] = track;
-                    if (!videoAllowed)
-                        videoTrackSent[sid].enabled = false
-                }
-            })
-
-        })
-        .then(() => {
-            return connections[sid].createAnswer();
-        })
-        .then(answer => {
-            return connections[sid].setLocalDescription(answer);
-        })
-        .then(() => {
-            socket.emit('video-answer', connections[sid].localDescription, sid);
-        })
-        .catch(handleGetUserMediaError);
-
-
-}
-
-function handleNewIceCandidate(candidate, sid) {
-    console.log('new candidate recieved')
-    var newcandidate = new RTCIceCandidate(candidate);
-
-    connections[sid].addIceCandidate(newcandidate)
-        .catch(reportError);
-}
-
-function handleVideoAnswer(answer, sid) {
-    console.log('answered the offer')
-    const ans = new RTCSessionDescription(answer);
-    connections[sid].setRemoteDescription(ans);
-}
-
-//Thanks to (https://github.com/miroslavpejic85) for ScreenShare Code
-
-screenShareButt.addEventListener('click', () => {
-    screenShareToggle();
+nameField.addEventListener('keyup', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    continueButt.click();
+  }
 });
-let screenshareEnabled = false;
-function screenShareToggle() {
-    let screenMediaPromise;
-    if (!screenshareEnabled) {
-        if (navigator.getDisplayMedia) {
-            screenMediaPromise = navigator.getDisplayMedia({ video: true });
-        } else if (navigator.mediaDevices.getDisplayMedia) {
-            screenMediaPromise = navigator.mediaDevices.getDisplayMedia({ video: true });
+
+socket.on('user count', (count) => {
+  videoContainer.className = count > 1 ? 'video-cont' : 'video-cont-single';
+});
+
+async function getSafeLocalStream() {
+  if (mystream) return mystream;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
+    mystream = stream;
+    myvideo.srcObject = stream;
+    myvideo.muted = true;
+    return stream;
+  } catch (err) {
+    console.warn('Media device unavailable, continuing in chat/board mode:', err.name);
+    myvideooff.style.visibility = 'visible';
+    return null;
+  }
+}
+
+function createPeerElement(sid) {
+  if (document.getElementById(sid)) return;
+  const vidCont = document.createElement('div');
+  const newvideo = document.createElement('video');
+  const name = document.createElement('div');
+  const muteIcon = document.createElement('div');
+  const videoOff = document.createElement('div');
+
+  videoOff.classList.add('video-off');
+  muteIcon.classList.add('mute-icon');
+  name.classList.add('nametag');
+  name.textContent = cName[sid] || 'Participant';
+
+  vidCont.id = sid;
+  muteIcon.id = `mute${sid}`;
+  videoOff.id = `vidoff${sid}`;
+  muteIcon.innerHTML = `<i class="fas fa-microphone-slash"></i>`;
+  videoOff.textContent = 'Video Off';
+  vidCont.classList.add('video-box');
+  newvideo.classList.add('video-frame');
+  newvideo.autoplay = true;
+  newvideo.playsInline = true;
+  newvideo.id = `video${sid}`;
+
+  muteIcon.style.visibility = micInfo[sid] === 'on' ? 'hidden' : 'visible';
+  videoOff.style.visibility = videoInfo[sid] === 'on' ? 'hidden' : 'visible';
+
+  vidCont.appendChild(newvideo);
+  vidCont.appendChild(name);
+  vidCont.appendChild(muteIcon);
+  vidCont.appendChild(videoOff);
+  videoContainer.appendChild(vidCont);
+  return newvideo;
+}
+
+async function handleVideoOffer(offer, sid, cname, micinf, vidinf) {
+  cName[sid] = cname;
+  micInfo[sid] = micinf;
+  videoInfo[sid] = vidinf;
+  connections[sid] = new RTCPeerConnection(configuration);
+
+  connections[sid].onicecandidate = (event) => {
+    if (event.candidate) socket.emit('new icecandidate', event.candidate, sid);
+  };
+
+  connections[sid].ontrack = (event) => {
+    const vidEl = createPeerElement(sid) || document.getElementById(`video${sid}`);
+    if (vidEl && event.streams && event.streams[0]) vidEl.srcObject = event.streams[0];
+  };
+
+  connections[sid].onremovetrack = () => {
+    const el = document.getElementById(sid);
+    if (el) el.remove();
+  };
+
+  connections[sid].onnegotiationneeded = () => {
+    connections[sid]
+      .createOffer()
+      .then((o) => connections[sid].setLocalDescription(o))
+      .then(() => socket.emit('video-offer', connections[sid].localDescription, sid))
+      .catch(console.warn);
+  };
+
+  try {
+    await connections[sid].setRemoteDescription(new RTCSessionDescription(offer));
+    const localStream = await getSafeLocalStream();
+    if (localStream) {
+      localStream.getTracks().forEach((track) => {
+        connections[sid].addTrack(track, localStream);
+        if (track.kind === 'audio') {
+          audioTrackSent[sid] = track;
+          if (!audioAllowed) track.enabled = false;
         } else {
-            screenMediaPromise = navigator.mediaDevices.getUserMedia({
-                video: { mediaSource: "screen" },
-            });
+          videoTrackSent[sid] = track;
+          if (!videoAllowed) track.enabled = false;
         }
-    } else {
-        screenMediaPromise = navigator.mediaDevices.getUserMedia({ video: true });
+      });
     }
-    screenMediaPromise
-        .then((myscreenshare) => {
-            screenshareEnabled = !screenshareEnabled;
-            for (let key in connections) {
-                const sender = connections[key]
-                    .getSenders()
-                    .find((s) => (s.track ? s.track.kind === "video" : false));
-                sender.replaceTrack(myscreenshare.getVideoTracks()[0]);
-            }
-            myscreenshare.getVideoTracks()[0].enabled = true;
-            const newStream = new MediaStream([
-                myscreenshare.getVideoTracks()[0], 
-            ]);
-            myvideo.srcObject = newStream;
-            myvideo.muted = true;
-            mystream = newStream;
-            screenShareButt.innerHTML = (screenshareEnabled 
-                ? `<i class="fas fa-desktop"></i><span class="tooltiptext">Stop Share Screen</span>`
-                : `<i class="fas fa-desktop"></i><span class="tooltiptext">Share Screen</span>`
-            );
-            myscreenshare.getVideoTracks()[0].onended = function() {
-                if (screenshareEnabled) screenShareToggle();
-            };
-        })
-        .catch((e) => {
-            alert("Unable to share screen:" + e.message);
-            console.error(e);
-        });
+    const answer = await connections[sid].createAnswer();
+    await connections[sid].setLocalDescription(answer);
+    socket.emit('video-answer', connections[sid].localDescription, sid);
+  } catch (err) {
+    console.warn('Error handling video offer:', err);
+  }
 }
 
 socket.on('video-offer', handleVideoOffer);
 
-socket.on('new icecandidate', handleNewIceCandidate);
+socket.on('new icecandidate', (candidate, sid) => {
+  if (connections[sid]) {
+    connections[sid].addIceCandidate(new RTCIceCandidate(candidate)).catch(console.warn);
+  }
+});
 
-socket.on('video-answer', handleVideoAnswer);
-
+socket.on('video-answer', (answer, sid) => {
+  if (connections[sid]) {
+    connections[sid].setRemoteDescription(new RTCSessionDescription(answer)).catch(console.warn);
+  }
+});
 
 socket.on('join room', async (conc, cnames, micinfo, videoinfo) => {
-    socket.emit('getCanvas');
-    if (cnames)
-        cName = cnames;
+  socket.emit('getCanvas');
+  if (cnames) cName = cnames;
+  if (micinfo) micInfo = micinfo;
+  if (videoinfo) videoInfo = videoinfo;
 
-    if (micinfo)
-        micInfo = micinfo;
+  const localStream = await getSafeLocalStream();
 
-    if (videoinfo)
-        videoInfo = videoinfo;
+  if (conc && conc.length > 0) {
+    conc.forEach((sid) => {
+      connections[sid] = new RTCPeerConnection(configuration);
 
+      connections[sid].onicecandidate = (event) => {
+        if (event.candidate) socket.emit('new icecandidate', event.candidate, sid);
+      };
 
-    console.log(cName);
-    if (conc) {
-        await conc.forEach(sid => {
-            connections[sid] = new RTCPeerConnection(configuration);
+      connections[sid].ontrack = (event) => {
+        const vidEl = createPeerElement(sid) || document.getElementById(`video${sid}`);
+        if (vidEl && event.streams && event.streams[0]) vidEl.srcObject = event.streams[0];
+      };
 
-            connections[sid].onicecandidate = function (event) {
-                if (event.candidate) {
-                    console.log('icecandidate fired');
-                    socket.emit('new icecandidate', event.candidate, sid);
-                }
-            };
+      connections[sid].onremovetrack = () => {
+        const el = document.getElementById(sid);
+        if (el) el.remove();
+      };
 
-            connections[sid].ontrack = function (event) {
+      connections[sid].onnegotiationneeded = () => {
+        connections[sid]
+          .createOffer()
+          .then((offer) => connections[sid].setLocalDescription(offer))
+          .then(() => socket.emit('video-offer', connections[sid].localDescription, sid))
+          .catch(console.warn);
+      };
 
-                if (!document.getElementById(sid)) {
-                    console.log('track event fired')
-                    let vidCont = document.createElement('div');
-                    let newvideo = document.createElement('video');
-                    let name = document.createElement('div');
-                    let muteIcon = document.createElement('div');
-                    let videoOff = document.createElement('div');
-                    videoOff.classList.add('video-off');
-                    muteIcon.classList.add('mute-icon');
-                    name.classList.add('nametag');
-                    name.innerHTML = `${cName[sid]}`;
-                    vidCont.id = sid;
-                    muteIcon.id = `mute${sid}`;
-                    videoOff.id = `vidoff${sid}`;
-                    muteIcon.innerHTML = `<i class="fas fa-microphone-slash"></i>`;
-                    videoOff.innerHTML = 'Video Off'
-                    vidCont.classList.add('video-box');
-                    newvideo.classList.add('video-frame');
-                    newvideo.autoplay = true;
-                    newvideo.playsinline = true;
-                    newvideo.id = `video${sid}`;
-                    newvideo.srcObject = event.streams[0];
-
-                    if (micInfo[sid] == 'on')
-                        muteIcon.style.visibility = 'hidden';
-                    else
-                        muteIcon.style.visibility = 'visible';
-
-                    if (videoInfo[sid] == 'on')
-                        videoOff.style.visibility = 'hidden';
-                    else
-                        videoOff.style.visibility = 'visible';
-
-                    vidCont.appendChild(newvideo);
-                    vidCont.appendChild(name);
-                    vidCont.appendChild(muteIcon);
-                    vidCont.appendChild(videoOff);
-
-                    videoContainer.appendChild(vidCont);
-
-                }
-
-            };
-
-            connections[sid].onremovetrack = function (event) {
-                if (document.getElementById(sid)) {
-                    document.getElementById(sid).remove();
-                }
-            }
-
-            connections[sid].onnegotiationneeded = function () {
-
-                connections[sid].createOffer()
-                    .then(function (offer) {
-                        return connections[sid].setLocalDescription(offer);
-                    })
-                    .then(function () {
-
-                        socket.emit('video-offer', connections[sid].localDescription, sid);
-
-                    })
-                    .catch(reportError);
-            };
-
+      if (localStream) {
+        localStream.getTracks().forEach((track) => {
+          connections[sid].addTrack(track, localStream);
+          if (track.kind === 'audio') audioTrackSent[sid] = track;
+          else videoTrackSent[sid] = track;
         });
+      }
+    });
+  }
+});
 
-        console.log('added all sockets to connections');
-        startCall();
-
-    }
-    else {
-        console.log('waiting for someone to join');
-        navigator.mediaDevices.getUserMedia(mediaConstraints)
-            .then(localStream => {
-                myvideo.srcObject = localStream;
-                myvideo.muted = true;
-                mystream = localStream;
-            })
-            .catch(handleGetUserMediaError);
-    }
-})
-
-socket.on('remove peer', sid => {
-    if (document.getElementById(sid)) {
-        document.getElementById(sid).remove();
-    }
-
+socket.on('remove peer', (sid) => {
+  const el = document.getElementById(sid);
+  if (el) el.remove();
+  if (connections[sid]) {
+    connections[sid].close();
     delete connections[sid];
-})
+  }
+});
+
+// Chat (XSS safe)
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
 
 sendButton.addEventListener('click', () => {
-    const msg = messageField.value;
-    messageField.value = '';
-    socket.emit('message', msg, username, roomid);
-})
+  const msg = messageField.value.trim();
+  if (!msg) return;
+  messageField.value = '';
+  socket.emit('message', msg, username, roomid);
+});
 
-messageField.addEventListener("keyup", function (event) {
-    if (event.keyCode === 13) {
-        event.preventDefault();
-        sendButton.click();
-    }
+messageField.addEventListener('keyup', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    sendButton.click();
+  }
 });
 
 socket.on('message', (msg, sendername, time) => {
-    chatRoom.scrollTop = chatRoom.scrollHeight;
-    chatRoom.innerHTML += `<div class="message">
+  chatRoom.innerHTML += `<div class="message">
     <div class="info">
-        <div class="username">${sendername}</div>
-        <div class="time">${time}</div>
+      <div class="username">${escapeHtml(sendername)}</div>
+      <div class="time">${escapeHtml(time)}</div>
     </div>
-    <div class="content">
-        ${msg}
-    </div>
-</div>`
+    <div class="content">${escapeHtml(msg)}</div>
+  </div>`;
+  chatRoom.scrollTop = chatRoom.scrollHeight;
+});
+
+// Media controls
+let screenshareEnabled = false;
+screenShareButt.addEventListener('click', async () => {
+  try {
+    let mediaStream;
+    if (!screenshareEnabled) {
+      mediaStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+    } else {
+      mediaStream = await navigator.mediaDevices.getUserMedia({ video: true });
+    }
+    screenshareEnabled = !screenshareEnabled;
+    const newTrack = mediaStream.getVideoTracks()[0];
+    for (const key in connections) {
+      const sender = connections[key].getSenders().find((s) => s.track && s.track.kind === 'video');
+      if (sender) sender.replaceTrack(newTrack);
+    }
+    myvideo.srcObject = new MediaStream([newTrack]);
+    myvideo.muted = true;
+    mystream = myvideo.srcObject;
+    newTrack.onended = () => {
+      if (screenshareEnabled) screenShareButt.click();
+    };
+  } catch (e) {
+    alert('Unable to share screen: ' + e.message);
+  }
 });
 
 videoButt.addEventListener('click', () => {
-
-    if (videoAllowed) {
-        for (let key in videoTrackSent) {
-            videoTrackSent[key].enabled = false;
-        }
-        videoButt.innerHTML = `<i class="fas fa-video-slash"></i>`;
-        videoAllowed = 0;
-        videoButt.style.backgroundColor = "#b12c2c";
-
-        if (mystream) {
-            mystream.getTracks().forEach(track => {
-                if (track.kind === 'video') {
-                    track.enabled = false;
-                }
-            })
-        }
-
-        myvideooff.style.visibility = 'visible';
-
-        socket.emit('action', 'videooff');
-    }
-    else {
-        for (let key in videoTrackSent) {
-            videoTrackSent[key].enabled = true;
-        }
-        videoButt.innerHTML = `<i class="fas fa-video"></i>`;
-        videoAllowed = 1;
-        videoButt.style.backgroundColor = "purple";
-        if (mystream) {
-            mystream.getTracks().forEach(track => {
-                if (track.kind === 'video')
-                    track.enabled = true;
-            })
-        }
-
-
-        myvideooff.style.visibility = 'hidden';
-
-        socket.emit('action', 'videoon');
-    }
-})
-
+  videoAllowed = videoAllowed ? 0 : 1;
+  for (const key in videoTrackSent) videoTrackSent[key].enabled = Boolean(videoAllowed);
+  if (mystream) mystream.getVideoTracks().forEach((t) => (t.enabled = Boolean(videoAllowed)));
+  videoButt.innerHTML = videoAllowed ? '<i class="fas fa-video"></i>' : '<i class="fas fa-video-slash"></i>';
+  videoButt.style.backgroundColor = videoAllowed ? 'purple' : '#b12c2c';
+  myvideooff.style.visibility = videoAllowed ? 'hidden' : 'visible';
+  socket.emit('action', videoAllowed ? 'videoon' : 'videooff');
+});
 
 audioButt.addEventListener('click', () => {
-
-    if (audioAllowed) {
-        for (let key in audioTrackSent) {
-            audioTrackSent[key].enabled = false;
-        }
-        audioButt.innerHTML = `<i class="fas fa-microphone-slash"></i>`;
-        audioAllowed = 0;
-        audioButt.style.backgroundColor = "#b12c2c";
-        if (mystream) {
-            mystream.getTracks().forEach(track => {
-                if (track.kind === 'audio')
-                    track.enabled = false;
-            })
-        }
-
-        mymuteicon.style.visibility = 'visible';
-
-        socket.emit('action', 'mute');
-    }
-    else {
-        for (let key in audioTrackSent) {
-            audioTrackSent[key].enabled = true;
-        }
-        audioButt.innerHTML = `<i class="fas fa-microphone"></i>`;
-        audioAllowed = 1;
-        audioButt.style.backgroundColor = "purple";
-        if (mystream) {
-            mystream.getTracks().forEach(track => {
-                if (track.kind === 'audio')
-                    track.enabled = true;
-            })
-        }
-
-        mymuteicon.style.visibility = 'hidden';
-
-        socket.emit('action', 'unmute');
-    }
-})
+  audioAllowed = audioAllowed ? 0 : 1;
+  for (const key in audioTrackSent) audioTrackSent[key].enabled = Boolean(audioAllowed);
+  if (mystream) mystream.getAudioTracks().forEach((t) => (t.enabled = Boolean(audioAllowed)));
+  audioButt.innerHTML = audioAllowed ? '<i class="fas fa-microphone"></i>' : '<i class="fas fa-microphone-slash"></i>';
+  audioButt.style.backgroundColor = audioAllowed ? 'purple' : '#b12c2c';
+  mymuteicon.style.visibility = audioAllowed ? 'hidden' : 'visible';
+  socket.emit('action', audioAllowed ? 'unmute' : 'mute');
+});
 
 socket.on('action', (msg, sid) => {
-    if (msg == 'mute') {
-        console.log(sid + ' muted themself');
-        document.querySelector(`#mute${sid}`).style.visibility = 'visible';
-        micInfo[sid] = 'off';
-    }
-    else if (msg == 'unmute') {
-        console.log(sid + ' unmuted themself');
-        document.querySelector(`#mute${sid}`).style.visibility = 'hidden';
-        micInfo[sid] = 'on';
-    }
-    else if (msg == 'videooff') {
-        console.log(sid + 'turned video off');
-        document.querySelector(`#vidoff${sid}`).style.visibility = 'visible';
-        videoInfo[sid] = 'off';
-    }
-    else if (msg == 'videoon') {
-        console.log(sid + 'turned video on');
-        document.querySelector(`#vidoff${sid}`).style.visibility = 'hidden';
-        videoInfo[sid] = 'on';
-    }
-})
+  const muteEl = document.querySelector(`#mute${sid}`);
+  const vidEl = document.querySelector(`#vidoff${sid}`);
+  if (msg === 'mute' && muteEl) muteEl.style.visibility = 'visible';
+  if (msg === 'unmute' && muteEl) muteEl.style.visibility = 'hidden';
+  if (msg === 'videooff' && vidEl) vidEl.style.visibility = 'visible';
+  if (msg === 'videoon' && vidEl) vidEl.style.visibility = 'hidden';
+});
 
 whiteboardButt.addEventListener('click', () => {
-    if (boardVisisble) {
-        whiteboardCont.style.visibility = 'hidden';
-        boardVisisble = false;
-    }
-    else {
-        whiteboardCont.style.visibility = 'visible';
-        boardVisisble = true;
-    }
-})
+  boardVisible = !boardVisible;
+  whiteboardCont.style.visibility = boardVisible ? 'visible' : 'hidden';
+});
 
 cutCall.addEventListener('click', () => {
-    location.href = '/';
-})
+  if (mystream) mystream.getTracks().forEach((t) => t.stop());
+  location.href = '/dashboard';
+});

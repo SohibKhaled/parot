@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html :class="{ 'theme-dark': dark }" x-data="data()" lang="en">
+  <head>
+    <% const pageTitle = 'Interactive Quizzes'; %>
+    <%- include('partials/head') %>
+  </head>
+  <body class="bg-gray-50 dark:bg-gray-900">
+    <div class="flex h-screen" :class="{ 'overflow-hidden': isSideMenuOpen }">
+      <% const activePage = 'quiz'; %>
+      <%- include('partials/sidebar') %>
+
+      <div class="flex flex-col flex-1 w-full overflow-hidden">
+        <%- include('partials/header') %>
+
+        <main class="h-full overflow-y-auto p-6">
+          <div class="container mx-auto max-w-3xl space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-2xl font-extrabold text-gray-900 dark:text-white">Interactive Coding & CS Quiz</h1>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Your score is automatically recorded in your Grades page</p>
+              </div>
+              <div class="px-3.5 py-2 rounded-xl bg-purple-100 dark:bg-purple-900/50 text-purple-800 dark:text-purple-200 text-xs font-bold">
+                Question <span id="qCounter">1</span> / 10
+              </div>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
+              <div id="quizProgress" class="bg-purple-600 h-2.5 rounded-full transition-all duration-300" style="width: 10%"></div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 sm:p-8">
+              <form id="quizForm" class="space-y-6">
+                <div id="questionContainer" class="space-y-4"></div>
+
+                <div class="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
+                  <button type="button" id="prevBtn" onclick="prevQuestion()" class="px-4 py-2 text-sm font-semibold rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
+                    ← Previous
+                  </button>
+                  <div class="flex gap-2">
+                    <button type="button" id="nextBtn" onclick="nextQuestion()" class="px-5 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition">
+                      Next →
+                    </button>
+                    <button type="button" id="submitBtn" onclick="submitQuiz()" class="px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition">
+                      Submit Quiz
+                    </button>
+                  </div>
+                </div>
+              </form>
+
+              <div id="result" class="hidden mt-8 pt-6 border-t border-gray-200 dark:border-gray-700 space-y-4">
+                <div class="text-center">
+                  <h2 class="text-2xl font-extrabold text-gray-900 dark:text-white">Quiz Complete!</h2>
+                  <p id="score" class="text-3xl font-extrabold text-purple-600 dark:text-purple-400 mt-2"></p>
+                  <p id="feedback" class="text-sm text-gray-600 dark:text-gray-300 mt-1"></p>
+                  <p id="saveStatus" class="text-xs text-emerald-600 dark:text-emerald-400 mt-2 font-semibold"></p>
+                </div>
+
+                <div id="reviewList" class="space-y-2 text-sm"></div>
+
+                <div class="flex justify-center gap-3 pt-2">
+                  <button type="button" onclick="restartQuiz()" class="px-5 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition">
+                    Retake Quiz
+                  </button>
+                  <a href="/grades" class="px-5 py-2 text-sm font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-lg transition">
+                    View Grades →
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script>
+      const questionsData = [
+        {
+          id: 'q1',
+          q: '1. What does HTML stand for?',
+          options: { a: 'Hyper Text Markup Language', b: 'Hyper Transfer Markup Language', c: 'Hyperlink and Text Markup Language', d: 'Hyper Tool Multi-language' },
+          correct: 'a',
+          explain: 'HTML stands for Hyper Text Markup Language, the standard markup for web pages.',
+        },
+        {
+          id: 'q2',
+          q: '2. What does CSS stand for?',
+          options: { a: 'Cascading Style Sheets', b: 'Computer Style Sheet', c: 'Colorful Style Sheet', d: 'Creative Style Sheet' },
+          correct: 'a',
+          explain: 'CSS stands for Cascading Style Sheets.',
+        },
+        {
+          id: 'q3',
+          q: '3. What is the primary purpose of HTML?',
+          options: { a: 'To define the structure and content of web pages', b: 'To manage database transactions', c: 'To style animations only', d: 'To compile binary executables' },
+          correct: 'a',
+          explain: 'HTML defines the semantic structure and elements of a web document.',
+        },
+        {
+          id: 'q4',
+          q: '4. What does JavaScript primarily enable you to do in the browser?',
+          options: { a: 'Only change font colors', b: 'Program interactive behavior and dynamic logic', c: 'Replace HTTP servers completely', d: 'Format hard drives' },
+          correct: 'b',
+          explain: 'JavaScript powers interactivity, DOM manipulation, and asynchronous API calls.',
+        },
+        {
+          id: 'q5',
+          q: '5. Which of the following is NOT a programming or markup language?',
+          options: { a: 'Python', b: 'HTML', c: 'Java', d: 'JPEG' },
+          correct: 'd',
+          explain: 'JPEG is an image compression format, not a programming or markup language.',
+        },
+        {
+          id: 'q6',
+          q: '6. What is the purpose of a CSS selector?',
+          options: { a: 'To target specific HTML elements for styling', b: 'To connect to MongoDB', c: 'To declare JavaScript loops', d: 'To compress PNG files' },
+          correct: 'a',
+          explain: 'CSS selectors match HTML elements so styles can be applied to them.',
+        },
+        {
+          id: 'q7',
+          q: '7. What does the acronym API stand for?',
+          options: { a: 'Advanced Programming Interface', b: 'Application Programming Interface', c: 'Automated Processing Interface', d: 'Association of Programmers and Inventors' },
+          correct: 'b',
+          explain: 'API stands for Application Programming Interface.',
+        },
+        {
+          id: 'q8',
+          q: '8. What is the purpose of the "alt" attribute in an HTML <img> tag?',
+          options: { a: 'It sets image alignment', b: 'It defines alternative text for accessibility & fallback', c: 'It sets the image width', d: 'It adds a border color' },
+          correct: 'b',
+          explain: 'The alt attribute provides descriptive fallback text for screen readers and broken images.',
+        },
+        {
+          id: 'q9',
+          q: '9. In JavaScript, what does the "typeof" operator do?',
+          options: { a: 'It checks if a loop ended', b: 'It returns a string indicating the type of a value', c: 'It concatenates arrays', d: 'It parses JSON' },
+          correct: 'b',
+          explain: 'typeof returns the primitive or function type of an operand.',
+        },
+        {
+          id: 'q10',
+          q: '10. What is the purpose of the "padding" property in CSS?',
+          options: { a: 'It sets the background color', b: 'It sets element width', c: 'It adds space inside the border around content', d: 'It hides an element' },
+          correct: 'c',
+          explain: 'Padding creates inner spacing between an element’s content and its border.',
+        },
+      ];
+
+      let currentIdx = 0;
+      const userAnswers = {};
+
+      function renderQuestion() {
+        const item = questionsData[currentIdx];
+        document.getElementById('qCounter').textContent = String(currentIdx + 1);
+        document.getElementById('quizProgress').style.width = `${((currentIdx + 1) / questionsData.length) * 100}%`;
+
+        const container = document.getElementById('questionContainer');
+        container.innerHTML = `
+          <h3 class="text-lg font-bold text-gray-900 dark:text-white">${item.q}</h3>
+          <div class="space-y-2.5">
+            ${Object.entries(item.options)
+              .map(
+                ([key, label]) => `
+              <label class="flex items-center p-3.5 rounded-xl border cursor-pointer transition ${
+                userAnswers[item.id] === key
+                  ? 'border-purple-600 bg-purple-50 dark:bg-purple-900/40'
+                  : 'border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50'
+              }">
+                <input type="radio" name="${item.id}" value="${key}" ${userAnswers[item.id] === key ? 'checked' : ''} onchange="selectAnswer('${item.id}', '${key}')" class="mr-3 text-purple-600 focus:ring-purple-500" />
+                <span class="text-sm text-gray-800 dark:text-gray-200"><strong class="uppercase mr-1">${key})</strong> ${label}</span>
+              </label>`
+              )
+              .join('')}
+          </div>
+        `;
+
+        document.getElementById('prevBtn').disabled = currentIdx === 0;
+        document.getElementById('prevBtn').classList.toggle('opacity-50', currentIdx === 0);
+        document.getElementById('nextBtn').classList.toggle('hidden', currentIdx === questionsData.length - 1);
+      }
+
+      function selectAnswer(qId, val) {
+        userAnswers[qId] = val;
+        renderQuestion();
+      }
+
+      function nextQuestion() {
+        if (currentIdx < questionsData.length - 1) {
+          currentIdx++;
+          renderQuestion();
+        }
+      }
+
+      function prevQuestion() {
+        if (currentIdx > 0) {
+          currentIdx--;
+          renderQuestion();
+        }
+      }
+
+      async function submitQuiz() {
+        let score = 0;
+        const reviewHtml = [];
+        questionsData.forEach((item) => {
+          const chosen = userAnswers[item.id];
+          const isRight = chosen === item.correct;
+          if (isRight) score += 10;
+          reviewHtml.push(`
+            <div class="p-3 rounded-lg border ${isRight ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-900/30 dark:border-emerald-700' : 'bg-red-50 border-red-200 dark:bg-red-900/30 dark:border-red-700'}">
+              <p class="font-semibold text-gray-900 dark:text-white">${item.q}</p>
+              <p class="text-xs mt-1 text-gray-700 dark:text-gray-300">
+                Your answer: <strong>${chosen ? chosen.toUpperCase() : 'None'}</strong> · Correct: <strong>${item.correct.toUpperCase()}</strong> — ${item.explain}
+              </p>
+            </div>
+          `);
+        });
+
+        document.getElementById('result').classList.remove('hidden');
+        document.getElementById('score').textContent = `${score} / 100`;
+        document.getElementById('feedback').textContent =
+          score >= 70 ? 'Congratulations! You did great!' : 'Good effort! Review the explanations below and try again.';
+        document.getElementById('reviewList').innerHTML = reviewHtml.join('');
+
+        try {
+          const res = await fetch('/api/quiz/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ quizTitle: 'Web & Coding Fundamentals Quiz', score, maxScore: 100 }),
+          });
+          if (res.ok) {
+            document.getElementById('saveStatus').textContent = '✓ Score saved to your Grades transcript!';
+          }
+        } catch (e) {}
+      }
+
+      function restartQuiz() {
+        currentIdx = 0;
+        Object.keys(userAnswers).forEach((k) => delete userAnswers[k]);
+        document.getElementById('result').classList.add('hidden');
+        renderQuestion();
+      }
+
+      renderQuestion();
+    </script>
+    <%- include('partials/chatbot') %>
+  </body>
+</html>

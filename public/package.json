@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "deve": "nodemon server.js"
+    "deve": "nodemon server.js",
+    "test": "node test/smoke.test.js"
   },
   "keywords": [],
   "author": "",
