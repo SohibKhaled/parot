@@ -2,10 +2,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title><%= typeof pageTitle !== 'undefined' ? pageTitle : 'PAROT' %></title>
 <link rel="icon" type="image/x-icon" href="/PLogo.png" />
-<link rel="stylesheet" href="/css/parot.min.css" />
+<link rel="stylesheet" href="/css/parot.min.css?v=<%= typeof v !== 'undefined' ? v : '2' %>" />
 <script src="/assets/js/alpine.min.js" defer></script>
-<script src="/assets/js/init-alpine.js"></script>
-<script src="/js/parot-nav.js" defer></script>
+<script src="/assets/js/init-alpine.js?v=<%= typeof v !== 'undefined' ? v : '2' %>"></script>
+<script src="/js/parot-nav.js?v=<%= typeof v !== 'undefined' ? v : '2' %>" defer></script>
 <script>
   (function () {
     function syncDark() {

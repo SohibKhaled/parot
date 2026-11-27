@@ -54,6 +54,8 @@ app.use((req, res, next) => {
   return next();
 });
 
+const ASSET_VERSION = String(Date.now());
+
 // Serve static assets with browser caching BEFORE session & DB middleware
 app.use(
   express.static(path.join(__dirname, '.'), {
@@ -63,6 +65,8 @@ app.use(
     setHeaders: (res, filePath) => {
       if (filePath.endsWith('.html')) {
         res.setHeader('Cache-Control', 'public, max-age=300');
+      } else if (filePath.endsWith('.css') || filePath.endsWith('.js')) {
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
       }
     },
   })
@@ -92,6 +96,7 @@ let cachedAnnCount = { val: 3, ts: 0 };
 app.use(async (req, res, next) => {
   res.locals.user = req.session?.user || null;
   res.locals.currentPath = req.path;
+  res.locals.v = ASSET_VERSION;
   if (req.path.startsWith('/api/') || req.path === '/qr' || req.path === '/health' || req.path === '/ping') {
     return next();
   }

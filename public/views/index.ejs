@@ -22,24 +22,30 @@
                 <h2 class="text-2xl font-semibold text-gray-800 dark:text-gray-100">
                   Dashboard
                 </h2>
-                <p class="text-xs text-gray-600 dark:text-purple-200">
+                <p class="text-xs text-gray-600 dark:text-purple-200 mt-0.5">
                   Welcome back, <strong><%= user.name %></strong> · <%= user.university || 'Pharos University' %>
                 </p>
               </div>
               <div class="flex flex-wrap gap-2">
-                <a href="/ParotAI" class="px-3.5 py-2 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg shadow">
-                  Ask PAROT AI
+                <a href="/ParotAI" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg shadow transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                  </svg>
+                  <span>Ask PAROT AI</span>
                 </a>
-                <a href="/attendance" class="px-3.5 py-2 text-xs font-semibold text-purple-700 bg-white dark:bg-gray-800 dark:text-purple-200 rounded-lg shadow border border-purple-200 dark:border-gray-700">
-                  <%= (user.userType === 'teacher' || user.userType === 'admin') ? '📷 Scan Attendance' : '🆔 Attendance QR' %>
+                <a href="/attendance" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-purple-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-lg shadow border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                  <svg class="w-4 h-4 text-purple-600 dark:text-purple-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
+                  </svg>
+                  <span><%= (user.userType === 'teacher' || user.userType === 'admin') ? 'Scan Attendance' : 'Attendance QR' %></span>
                 </a>
               </div>
             </div>
 
-            <!-- Overview KPI Cards (Mobile Responsive) -->
+            <!-- Row 1: Overview KPI Cards -->
             <div class="grid gap-4 sm:gap-6 mb-6 grid-cols-2 xl:grid-cols-4">
-              <a href="/lec" class="flex items-center p-3.5 sm:p-4 bg-white rounded-lg shadow dark:bg-gray-800 hover:shadow-md transition min-w-0">
-                <div class="p-2.5 sm:p-3 mr-3 sm:mr-4 text-purple-500 bg-purple-100 rounded-full dark:text-purple-100 dark:bg-purple-500 flex-shrink-0">
+              <a href="/lec" class="flex items-center p-4 bg-white rounded-lg shadow dark:bg-gray-800 hover:shadow-md transition min-w-0">
+                <div class="p-3 mr-3.5 text-purple-600 bg-purple-100 rounded-full dark:text-purple-100 dark:bg-purple-600 flex-shrink-0">
                   <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"></path>
                   </svg>
@@ -50,8 +56,8 @@
                 </div>
               </a>
 
-              <a href="/Assignment" class="flex items-center p-3.5 sm:p-4 bg-white rounded-lg shadow dark:bg-gray-800 hover:shadow-md transition min-w-0">
-                <div class="p-2.5 sm:p-3 mr-3 sm:mr-4 text-blue-500 bg-blue-100 rounded-full dark:text-blue-100 dark:bg-blue-500 flex-shrink-0">
+              <a href="/Assignment" class="flex items-center p-4 bg-white rounded-lg shadow dark:bg-gray-800 hover:shadow-md transition min-w-0">
+                <div class="p-3 mr-3.5 text-blue-600 bg-blue-100 rounded-full dark:text-blue-100 dark:bg-blue-600 flex-shrink-0">
                   <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path>
                     <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"></path>
@@ -63,8 +69,8 @@
                 </div>
               </a>
 
-              <a href="/grades" class="flex items-center p-3.5 sm:p-4 bg-white rounded-lg shadow dark:bg-gray-800 hover:shadow-md transition min-w-0">
-                <div class="p-2.5 sm:p-3 mr-3 sm:mr-4 text-green-500 bg-green-100 rounded-full dark:text-green-100 dark:bg-green-500 flex-shrink-0">
+              <a href="/grades" class="flex items-center p-4 bg-white rounded-lg shadow dark:bg-gray-800 hover:shadow-md transition min-w-0">
+                <div class="p-3 mr-3.5 text-emerald-600 bg-emerald-100 rounded-full dark:text-emerald-100 dark:bg-emerald-600 flex-shrink-0">
                   <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path>
                   </svg>
@@ -75,8 +81,8 @@
                 </div>
               </a>
 
-              <a href="/attendance" class="flex items-center p-3.5 sm:p-4 bg-white rounded-lg shadow dark:bg-gray-800 hover:shadow-md transition min-w-0">
-                <div class="p-2.5 sm:p-3 mr-3 sm:mr-4 text-teal-500 bg-teal-100 rounded-full dark:text-teal-100 dark:bg-teal-500 flex-shrink-0">
+              <a href="/attendance" class="flex items-center p-4 bg-white rounded-lg shadow dark:bg-gray-800 hover:shadow-md transition min-w-0">
+                <div class="p-3 mr-3.5 text-teal-600 bg-teal-100 rounded-full dark:text-teal-100 dark:bg-teal-600 flex-shrink-0">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                   </svg>
@@ -88,49 +94,80 @@
               </a>
             </div>
 
-            <!-- Centered Digital ID & Safe Attendance QR Card + Quick PAROT Hub -->
-            <div class="grid gap-6 lg:grid-cols-3 mb-8 items-start">
-              <div class="bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700 p-5 text-center">
-                <img class="rounded-lg mx-auto w-44 h-44 bg-white p-2 border border-gray-100" src="/qr" alt="User QR Code" />
+            <!-- Row 2: Balanced Side-by-Side QR Pass + Quick Tools & Announcements -->
+            <div class="grid gap-6 lg:grid-cols-12 mb-8 items-start">
+              <!-- Digital ID QR Card (4 cols on lg+) -->
+              <div class="lg:col-span-4 bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700 p-5 text-center">
+                <div class="inline-block p-2.5 bg-white rounded-lg border border-gray-200 shadow-sm">
+                  <img class="w-40 h-40 object-contain mx-auto" src="/qr" alt="User QR Code" />
+                </div>
                 <div class="pt-4 space-y-1.5">
-                  <h5 class="text-xl font-bold tracking-tight text-gray-900 dark:text-white">
+                  <h5 class="text-lg font-bold tracking-tight text-gray-900 dark:text-white">
                     this your QR code
                   </h5>
                   <p class="text-sm text-gray-600 dark:text-gray-300"><%= user.name %> (<%= user.userType %>)</p>
-                  <p class="text-xs text-purple-600 dark:text-purple-400 font-mono">ID: <%= user.id %></p>
-                  <p class="text-[11px] text-gray-500 dark:text-gray-400">
-                    🔒 Safe attendance & GPS verification only (never grants login)
+                  <p class="text-xs text-purple-600 dark:text-purple-300 font-mono">ID: <%= user.id %></p>
+                  <p class="inline-flex items-center justify-center gap-1 text-[11px] text-gray-500 dark:text-gray-400 pt-1">
+                    <svg class="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                    </svg>
+                    <span>Attendance & GPS verify only (read-only)</span>
                   </p>
-                  <div class="pt-2">
-                    <a href="/attendance" class="inline-block w-full py-2 px-4 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg">
-                      <%= (user.userType === 'teacher' || user.userType === 'admin') ? 'Open Mobile QR Attendance Scanner' : 'View My Attendance Pass' %>
+                  <div class="pt-3">
+                    <a href="/attendance" class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg shadow transition">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                      </svg>
+                      <span><%= (user.userType === 'teacher' || user.userType === 'admin') ? 'Open Mobile QR Attendance' : 'View My Attendance Pass' %></span>
                     </a>
                   </div>
                 </div>
               </div>
 
-              <!-- PAROT Complete Suite Shortcuts & Announcements -->
-              <div class="lg:col-span-2 space-y-6 min-w-0">
+              <!-- Quick Study Suite + Latest Announcements (8 cols on lg+) -->
+              <div class="lg:col-span-8 space-y-6 min-w-0">
                 <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-5">
-                  <h3 class="text-base font-bold text-gray-800 dark:text-white mb-3">PAROT Study & AI Shortcuts</h3>
-                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs font-semibold">
-                    <a href="/ParotAI" class="p-3 rounded-lg bg-purple-50 text-purple-700 dark:bg-gray-700 dark:text-purple-200 hover:bg-purple-100 transition flex items-center gap-2">
-                      <span>🤖</span><span>PAROT AI Tutor</span>
+                  <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-base font-bold text-gray-800 dark:text-white">PAROT Study & AI Tools</h3>
+                    <a href="/Study" class="text-xs font-semibold text-purple-600 dark:text-purple-300 hover:underline">Explore All →</a>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs font-semibold">
+                    <a href="/ParotAI" class="p-3 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-100 hover:border-purple-500 transition flex items-center gap-3">
+                      <span class="p-2 rounded-lg bg-purple-600 text-white flex-shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                      </span>
+                      <span>PAROT AI Tutor</span>
                     </a>
-                    <a href="/Study" class="p-3 rounded-lg bg-blue-50 text-blue-700 dark:bg-gray-700 dark:text-blue-200 hover:bg-blue-100 transition flex items-center gap-2">
-                      <span>📚</span><span>Study Tools</span>
+                    <a href="/Study" class="p-3 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-100 hover:border-purple-500 transition flex items-center gap-3">
+                      <span class="p-2 rounded-lg bg-blue-600 text-white flex-shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                      </span>
+                      <span>Study Tools Hub</span>
                     </a>
-                    <a href="/Pomodoro1" class="p-3 rounded-lg bg-rose-50 text-rose-700 dark:bg-gray-700 dark:text-rose-200 hover:bg-rose-100 transition flex items-center gap-2">
-                      <span>⏱️</span><span>Pomodoro Timer</span>
+                    <a href="/Pomodoro1" class="p-3 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-100 hover:border-purple-500 transition flex items-center gap-3">
+                      <span class="p-2 rounded-lg bg-pink-600 text-white flex-shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                      </span>
+                      <span>Pomodoro Timer</span>
                     </a>
-                    <a href="/session" class="p-3 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-gray-700 dark:text-emerald-200 hover:bg-emerald-100 transition flex items-center gap-2">
-                      <span>🎥</span><span>Live Video Room</span>
+                    <a href="/session" class="p-3 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-100 hover:border-purple-500 transition flex items-center gap-3">
+                      <span class="p-2 rounded-lg bg-emerald-600 text-white flex-shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                      </span>
+                      <span>Live Video Room</span>
                     </a>
-                    <a href="/quiz" class="p-3 rounded-lg bg-amber-50 text-amber-700 dark:bg-gray-700 dark:text-amber-200 hover:bg-amber-100 transition flex items-center gap-2">
-                      <span>📝</span><span>Practice Quizzes</span>
+                    <a href="/quiz" class="p-3 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-100 hover:border-purple-500 transition flex items-center gap-3">
+                      <span class="p-2 rounded-lg bg-amber-600 text-white flex-shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                      </span>
+                      <span>Practice Quizzes</span>
                     </a>
-                    <a href="/Office" class="p-3 rounded-lg bg-indigo-50 text-indigo-700 dark:bg-gray-700 dark:text-indigo-200 hover:bg-indigo-100 transition flex items-center gap-2">
-                      <span>📄</span><span>PAROT Office</span>
+                    <a href="/Office" class="p-3 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-100 hover:border-purple-500 transition flex items-center gap-3">
+                      <span class="p-2 rounded-lg bg-indigo-600 text-white flex-shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                      </span>
+                      <span>PAROT Office</span>
                     </a>
                   </div>
                 </div>
@@ -142,12 +179,12 @@
                   </div>
                   <div class="space-y-2.5">
                     <% (announcements || []).slice(0, 3).forEach(ann => { %>
-                    <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-700/60 flex items-start justify-between gap-2">
+                    <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-700/70 flex items-start justify-between gap-2">
                       <div class="min-w-0">
                         <p class="text-sm font-bold text-gray-800 dark:text-white truncate"><%= ann.title %></p>
-                        <p class="text-xs text-gray-600 dark:text-gray-300 mt-0.5 line-clamp-2"><%= ann.message %></p>
+                        <p class="text-xs text-gray-600 dark:text-gray-300 mt-0.5 truncate"><%= ann.message %></p>
                       </div>
-                      <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200 flex-shrink-0"><%= ann.category %></span>
+                      <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-purple-600 text-white flex-shrink-0"><%= ann.category %></span>
                     </div>
                     <% }) %>
                   </div>
@@ -155,10 +192,10 @@
               </div>
             </div>
 
-            <!-- Class Schedule (Responsive Mobile Day Cards + Classic Desktop Table) -->
+            <!-- Row 3: Class Schedule -->
             <div class="min-w-0">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <h3 class="text-lg font-semibold text-gray-700 dark:text-gray-200">Class schedule</h3>
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100">Class schedule</h3>
                 <% if (user.userType === 'admin' || user.userType === 'teacher') { %>
                 <button
                   type="button"
@@ -212,23 +249,23 @@
                 function fmtHr(h) { return h === 12 ? '12:00 PM' : h > 12 ? (h - 12) + ':00 PM' : h + ':00 AM'; }
               %>
 
-              <!-- Mobile Schedule Day Cards (md:hidden) -->
+              <!-- Mobile Schedule Day Cards -->
               <div class="md:hidden space-y-3">
                 <% daysList.forEach(day => {
                   const daySlots = table.filter(item => String(item.Day).toLowerCase() === day.key).sort((a, b) => Number(a.Time) - Number(b.Time));
                   if (!daySlots.length) return;
                 %>
                 <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 space-y-2">
-                  <h4 class="text-sm font-bold text-purple-700 dark:text-purple-300 uppercase"><%= day.label %></h4>
+                  <h4 class="text-sm font-bold text-purple-600 dark:text-purple-300 uppercase"><%= day.label %></h4>
                   <% daySlots.forEach(slot => { %>
-                  <div class="flex items-center justify-between p-2.5 rounded bg-purple-50 dark:bg-gray-700/70">
+                  <div class="flex items-center justify-between p-2.5 rounded bg-gray-50 dark:bg-gray-700">
                     <div>
                       <p class="text-sm font-bold text-gray-900 dark:text-white"><%= slot.Sname %></p>
                       <p class="text-xs text-gray-500 dark:text-gray-300"><%= fmtHr(Number(slot.Time)) %> · <%= slot.room || 'Hall A1' %></p>
                     </div>
                     <% if (user.userType === 'admin' || user.userType === 'teacher') { %>
                     <form action="/schedule/<%= slot._id %>/delete" method="post">
-                      <button type="submit" class="text-xs text-red-500 font-bold px-2 py-1">✕</button>
+                      <button type="submit" class="text-xs text-red-500 font-bold px-2 py-1">Remove</button>
                     </form>
                     <% } %>
                   </div>
@@ -237,7 +274,7 @@
                 <% }) %>
               </div>
 
-              <!-- Desktop Full Timetable (hidden md:block) -->
+              <!-- Desktop Full Timetable -->
               <div class="hidden md:block w-full overflow-x-auto bg-white rounded shadow dark:bg-gray-800 text-black dark:text-white">
                 <table class="table-fixed w-full">
                   <thead>

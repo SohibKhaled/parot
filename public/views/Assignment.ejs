@@ -68,13 +68,15 @@
                     </div>
 
                     <div class="pt-3 border-t border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div class="flex items-center gap-3">
-                        <a href="/<%= asg.fileUrl %>" download="<%= asg.fileName %>" class="text-indigo-500 hover:underline text-sm font-medium">
-                          ⬇ Download Brief (<%= asg.fileName %>)
+                      <div class="flex flex-wrap items-center gap-3">
+                        <a href="/<%= asg.fileUrl %>" download="<%= asg.fileName %>" class="inline-flex items-center gap-1.5 text-indigo-500 hover:underline text-sm font-medium">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                          <span>Download Brief (<%= asg.fileName %>)</span>
                         </a>
                         <% if (mySub) { %>
-                        <span class="px-2 py-0.5 text-xs font-semibold rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200">
-                          ✓ Submitted (<%= mySub.fileName %>)
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200">
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                          <span>Submitted (<%= mySub.fileName %>)</span>
                         </span>
                         <% } %>
                       </div>
