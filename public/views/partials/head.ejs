@@ -2,26 +2,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title><%= typeof pageTitle !== 'undefined' ? pageTitle + ' · PAROT' : 'PAROT Educational Platform' %></title>
 <link rel="icon" type="image/x-icon" href="/PLogo.png" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  tailwind.config = {
-    darkMode: 'class',
-    theme: {
-      extend: {
-        fontFamily: { sans: ['Inter', 'sans-serif'] },
-      },
-    },
-  };
-</script>
+<link rel="stylesheet" href="/css/parot.min.css" />
 <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js" defer></script>
-<script src="/assets/js/init-alpine.js"></script>
+<script src="/assets/js/init-alpine.js" defer></script>
 <style>
-  /* Sync Alpine theme-dark class with Tailwind dark class */
   html.theme-dark { color-scheme: dark; }
-  body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+  body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
   .parot-gradient { background: linear-gradient(135deg, #7213b5 0%, #4f46e5 55%, #1a54e7 100%); }
   .theme-dark .dark\:bg-gray-900 { background-color: #0f172a !important; }
   .theme-dark .dark\:bg-gray-800 { background-color: #1e293b !important; }
@@ -33,7 +19,6 @@
   .theme-dark .dark\:border-gray-700 { border-color: #334155 !important; }
 </style>
 <script>
-  // Keep Tailwind's 'dark' class synced with 'theme-dark' used by init-alpine.js
   document.addEventListener('DOMContentLoaded', () => {
     const html = document.documentElement;
     const syncDark = () => {

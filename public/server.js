@@ -1,5 +1,6 @@
 const path = require('path');
 const fs = require('fs');
+const compression = require('compression');
 const http = require('http');
 const express = require('express');
 const session = require('express-session');
@@ -27,6 +28,45 @@ app.set('trust proxy', 1);
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
+// Gzip compression for HTML, CSS, JS, JSON, SVG
+app.use(compression({ threshold: 512 }));
+
+// Block direct static access to server internals & secrets
+app.use((req, res, next) => {
+  const p = req.path.toLowerCase();
+  if (
+    p === '/server.js' ||
+    p === '/package.json' ||
+    p === '/package-lock.json' ||
+    p === '/creds.json' ||
+    p === '/token.json' ||
+    p === '/tailwind.config.js' ||
+    p.startsWith('/db/') ||
+    p.startsWith('/services/') ||
+    p.startsWith('/data/') ||
+    p.startsWith('/test/') ||
+    p.startsWith('/views/') ||
+    p.startsWith('/node_modules/')
+  ) {
+    return res.status(404).sendFile(path.join(__dirname, '404.html'));
+  }
+  return next();
+});
+
+// Serve static assets with browser caching BEFORE session & DB middleware
+app.use(
+  express.static(path.join(__dirname, '.'), {
+    index: false,
+    etag: true,
+    maxAge: '7d',
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'public, max-age=300');
+      }
+    },
+  })
+);
+
 // Core middleware (single session setup)
 app.use(cors());
 app.use(cookieParser());
@@ -45,7 +85,7 @@ app.use(
   })
 );
 
-// Inject template locals safely on every request
+// Inject template locals safely on dynamic page requests
 app.use(async (req, res, next) => {
   res.locals.user = req.session?.user || null;
   res.locals.currentPath = req.path;
@@ -57,9 +97,6 @@ app.use(async (req, res, next) => {
   }
   next();
 });
-
-// Static assets (css, js, images, audio, uploaded files)
-app.use(express.static(path.join(__dirname, '.')));
 
 // Start DB connection (non-blocking with fast local fallback if Mongo is unreachable)
 dataStore.initDatabase().catch((err) => {
@@ -360,13 +397,21 @@ app.get('/dashboard', isLoggedIn, async (req, res) => {
   }
 });
 
+const qrCache = new Map();
+
 app.get('/qr', isLoggedIn, async (req, res) => {
   try {
     const u = req.session.user;
     const baseUrl = `${req.protocol}://${req.get('host')}`;
     const payload = `${baseUrl}/profile?uid=${encodeURIComponent(u.id)}`;
-    const buf = await qr.toBuffer(payload, { width: 220, margin: 1 });
+    let buf = qrCache.get(payload);
+    if (!buf) {
+      buf = await qr.toBuffer(payload, { width: 220, margin: 1 });
+      if (qrCache.size > 500) qrCache.clear();
+      qrCache.set(payload, buf);
+    }
     res.set('Content-Type', 'image/png');
+    res.set('Cache-Control', 'private, max-age=3600');
     res.send(buf);
   } catch (err) {
     res.sendFile(path.join(__dirname, 'qr_test.png'));

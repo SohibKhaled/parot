@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "deve": "nodemon server.js",
-    "test": "node test/smoke.test.js"
+    "test": "node test/smoke.test.js",
+    "build:css": "npx tailwindcss@3.4.19 -c ./tailwind.config.js -i ./css/input.css -o ./css/parot.min.css --minify"
   },
   "keywords": [],
   "author": "",
@@ -17,6 +18,7 @@
     "binance-api-node": "^0.12.7",
     "body-parser": "^1.20.2",
     "cohere-ai": "^7.10.2",
+    "compression": "^1.8.2",
     "cookie-parser": "^1.4.6",
     "cors": "^2.8.5",
     "crypto": "^1.0.1",

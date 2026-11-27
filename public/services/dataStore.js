@@ -279,19 +279,22 @@ function getSeedData() {
   };
 }
 
+let localDbCache = null;
+
 function readLocalDb() {
+  if (localDbCache) return localDbCache;
   try {
     if (!fs.existsSync(LOCAL_DB_PATH)) {
       fs.mkdirSync(path.dirname(LOCAL_DB_PATH), { recursive: true });
       const seed = getSeedData();
       fs.writeFileSync(LOCAL_DB_PATH, JSON.stringify(seed, null, 2), 'utf8');
-      return seed;
+      localDbCache = seed;
+      return localDbCache;
     }
     const raw = fs.readFileSync(LOCAL_DB_PATH, 'utf8');
     const parsed = JSON.parse(raw);
     const seed = getSeedData();
-    // Ensure all collections exist
-    return {
+    localDbCache = {
       students: parsed.students || seed.students,
       table: parsed.table || seed.table,
       subjects: parsed.subjects || seed.subjects,
@@ -300,13 +303,16 @@ function readLocalDb() {
       grades: parsed.grades || seed.grades,
       reports: parsed.reports || seed.reports,
     };
+    return localDbCache;
   } catch (err) {
     console.warn('[DataStore] Local DB read error, using fresh seed:', err.message);
-    return getSeedData();
+    localDbCache = getSeedData();
+    return localDbCache;
   }
 }
 
 function writeLocalDb(data) {
+  localDbCache = data;
   fs.mkdirSync(path.dirname(LOCAL_DB_PATH), { recursive: true });
   fs.writeFileSync(LOCAL_DB_PATH, JSON.stringify(data, null, 2), 'utf8');
 }
