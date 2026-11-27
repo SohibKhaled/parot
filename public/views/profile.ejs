@@ -4,87 +4,93 @@
     <% const pageTitle = 'Profile'; %>
     <%- include('partials/head') %>
   </head>
-  <body class="bg-gray-50 dark:bg-gray-900">
-    <div class="flex h-screen" :class="{ 'overflow-hidden': isSideMenuOpen }">
+  <body>
+    <div
+      class="flex h-screen bg-gray-50 dark:bg-purple-900"
+      :class="{ 'overflow-hidden': isSideMenuOpen }"
+    >
       <% const activePage = ''; %>
       <%- include('partials/sidebar') %>
 
-      <div class="flex flex-col flex-1 w-full overflow-hidden">
+      <div class="flex flex-col flex-1 w-full">
         <%- include('partials/header') %>
 
-        <main class="h-full overflow-y-auto p-6">
+        <main id="parot-main" class="h-full overflow-y-auto bg-gray-200 dark:bg-purple-800 p-6">
           <div class="container mx-auto max-w-4xl space-y-6">
             <% if (typeof notice !== 'undefined' && notice) { %>
-            <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/40 border border-emerald-200 dark:border-emerald-700 text-sm text-emerald-700 dark:text-emerald-200">
+            <div class="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-900/40 border border-emerald-200 dark:border-emerald-700 text-sm text-emerald-700 dark:text-emerald-200">
               <%= notice %>
             </div>
             <% } %>
 
-            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-              <div class="h-36 parot-gradient relative"></div>
-              <div class="px-6 pb-6">
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between -mt-12 gap-4">
-                  <div class="flex items-end gap-4">
-                    <img class="h-24 w-24 rounded-2xl bg-white p-1 shadow-lg object-cover border-2 border-white" src="<%= user.avatar || '/sohib.jpeg' %>" alt="<%= user.name %>" />
-                    <div class="pt-2">
-                      <h1 class="text-2xl font-extrabold text-gray-900 dark:text-white"><%= user.name %></h1>
-                      <p class="text-xs font-mono text-purple-600 dark:text-purple-400">ID: <%= user.id %> · <span class="uppercase font-sans font-bold"><%= user.userType %></span></p>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-3">
-                    <img src="/qr" alt="ID QR" class="w-16 h-16 rounded-lg border border-gray-200 bg-white p-1" />
-                  </div>
+            <!-- Original Centered Profile Card -->
+            <div class="flex flex-wrap items-center justify-center">
+              <div class="container lg:w-2/3 sm:w-full bg-white dark:bg-gray-800 shadow-lg rounded-lg overflow-hidden">
+                <div class="h-32 overflow-hidden">
+                  <img class="w-full h-full object-cover" src="/assets/img/profilebanner.jpg" alt="Profile Banner" onerror="this.src='/assets/img/create-account-office.jpeg'" />
                 </div>
-
-                <p class="mt-4 text-sm text-gray-600 dark:text-gray-300"><%= user.bio || 'PAROT Educational Platform Member' %></p>
-                <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                  <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50">
-                    <span class="text-gray-400 block">Email</span>
-                    <strong class="text-gray-800 dark:text-white"><%= user.email %></strong>
+                <div class="flex justify-center px-5 -mt-12">
+                  <img class="h-32 w-32 bg-white p-2 rounded-full object-cover shadow" src="<%= user.avatar || '/sohib.jpeg' %>" alt="<%= user.name %>" />
+                </div>
+                <div>
+                  <div class="text-center px-14">
+                    <h2 class="text-gray-800 dark:text-white text-3xl font-bold"><%= user.name %></h2>
+                    <a class="text-gray-500 dark:text-purple-300 mt-2 block text-sm" href="mailto:<%= user.email %>">
+                      <%= user.university || 'Pharos University' %> · <%= user.department || 'Computer Science' %>
+                    </a>
+                    <p class="mt-2 text-gray-500 dark:text-gray-300 text-sm">
+                      <%= user.bio || 'PAROT Educational Platform Member' %> (ID: <%= user.id %> · <%= user.userType %>)
+                    </p>
                   </div>
-                  <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50">
-                    <span class="text-gray-400 block">University</span>
-                    <strong class="text-gray-800 dark:text-white"><%= user.university || 'Pharos University' %></strong>
-                  </div>
-                  <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50">
-                    <span class="text-gray-400 block">Department</span>
-                    <strong class="text-gray-800 dark:text-white"><%= user.department || 'Computer Science' %></strong>
+                  <hr class="mt-6 dark:border-gray-700" />
+                  <div class="flex bg-gray-50 dark:bg-gray-700">
+                    <a href="tel:+201000000000" class="text-center w-1/2 p-4 hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer text-gray-800 dark:text-gray-200 text-sm">
+                      <span class="font-semibold">Call</span> University
+                    </a>
+                    <div class="border dark:border-gray-600"></div>
+                    <button
+                      type="button"
+                      onclick="document.getElementById('editProfileBox').classList.toggle('hidden')"
+                      class="text-center w-1/2 p-4 hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer text-purple-600 dark:text-purple-300 text-sm font-semibold"
+                    >
+                      Edit Profile
+                    </button>
                   </div>
                 </div>
               </div>
             </div>
 
             <!-- Edit Profile Form -->
-            <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
-              <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Edit Profile & Security</h2>
+            <div id="editProfileBox" class="hidden max-w-2xl mx-auto bg-white dark:bg-gray-800 rounded-lg p-6 shadow-lg">
+              <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-4">Edit Profile & Security</h3>
               <form action="/profile" method="post" class="space-y-4">
                 <div class="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Full Name</label>
-                    <input type="text" name="name" value="<%= user.name %>" required class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
+                    <input type="text" name="name" value="<%= user.name %>" required class="w-full px-3 py-2 text-sm rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
                   </div>
                   <div>
                     <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Phone</label>
-                    <input type="text" name="phone" value="<%= user.phone || '' %>" class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
+                    <input type="text" name="phone" value="<%= user.phone || '' %>" class="w-full px-3 py-2 text-sm rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
                   </div>
                   <div>
                     <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">University</label>
-                    <input type="text" name="university" value="<%= user.university || 'Pharos University' %>" class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
+                    <input type="text" name="university" value="<%= user.university || 'Pharos University' %>" class="w-full px-3 py-2 text-sm rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
                   </div>
                   <div>
                     <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Department</label>
-                    <input type="text" name="department" value="<%= user.department || 'Computer Science' %>" class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
+                    <input type="text" name="department" value="<%= user.department || 'Computer Science' %>" class="w-full px-3 py-2 text-sm rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
                   </div>
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Bio</label>
-                  <input type="text" name="bio" value="<%= user.bio || '' %>" class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
+                  <input type="text" name="bio" value="<%= user.bio || '' %>" class="w-full px-3 py-2 text-sm rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">New Password (leave blank to keep current)</label>
-                  <input type="password" name="newPassword" minlength="4" placeholder="••••••••" class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
+                  <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">New Password (optional)</label>
+                  <input type="password" name="newPassword" minlength="4" placeholder="••••••••" class="w-full px-3 py-2 text-sm rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
                 </div>
-                <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition">Save Changes</button>
+                <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded transition">Save Changes</button>
               </form>
             </div>
           </div>

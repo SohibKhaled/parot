@@ -1,148 +1,113 @@
 <!DOCTYPE html>
 <html :class="{ 'theme-dark': dark }" x-data="data()" lang="en">
   <head>
-    <% const pageTitle = 'Dashboard'; %>
+    <% const pageTitle = 'PAROT Dashboard'; %>
     <%- include('partials/head') %>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.3/Chart.min.js" defer></script>
   </head>
-  <body class="bg-gray-50 dark:bg-gray-900">
-    <div class="flex h-screen" :class="{ 'overflow-hidden': isSideMenuOpen }">
+  <body>
+    <div
+      class="flex h-screen bg-gray-50 dark:bg-purple-900"
+      :class="{ 'overflow-hidden': isSideMenuOpen }"
+    >
       <% const activePage = 'dashboard'; %>
       <%- include('partials/sidebar') %>
 
-      <div class="flex flex-col flex-1 w-full overflow-hidden">
+      <div class="flex flex-col flex-1 w-full">
         <%- include('partials/header') %>
 
-        <main class="h-full overflow-y-auto p-6">
-          <div class="container mx-auto max-w-7xl space-y-6">
-            <!-- Hero Banner -->
-            <div class="parot-gradient rounded-2xl p-6 text-white shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-              <div>
-                <p class="text-xs uppercase tracking-widest text-purple-100 font-semibold">PAROT Academic Workspace</p>
-                <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">Hello, <%= user.name %>!</h1>
-                <p class="text-sm text-purple-100 mt-1">
-                  <%= user.university || 'Pharos University' %> · <%= user.department || 'Computer Science' %> · Role: <span class="font-semibold capitalize"><%= user.userType %></span>
-                </p>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <a href="/session" class="px-4 py-2 bg-white text-purple-700 font-semibold text-sm rounded-lg shadow hover:bg-purple-50 transition">
-                  Live Session
-                </a>
-                <a href="/ParotAI" class="px-4 py-2 bg-white/20 hover:bg-white/30 text-white font-semibold text-sm rounded-lg backdrop-blur transition">
-                  Ask PAROT AI
-                </a>
-                <a href="/quiz" class="px-4 py-2 bg-white/20 hover:bg-white/30 text-white font-semibold text-sm rounded-lg backdrop-blur transition">
-                  Take Quiz
-                </a>
-              </div>
-            </div>
+        <main id="parot-main" class="h-full overflow-y-auto">
+          <div class="container px-6 mx-auto grid">
+            <h2 class="my-6 text-2xl font-semibold text-gray-700 dark:text-gray-200">
+              Dashboard
+            </h2>
 
-            <!-- Stats Cards -->
-            <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-              <a href="/lec" class="flex items-center p-5 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-md transition">
-                <div class="p-3 mr-4 text-purple-600 bg-purple-100 rounded-xl dark:text-purple-200 dark:bg-purple-900/60">
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+            <!-- Quick Overview Cards (Original Windmill Style) -->
+            <div class="grid gap-6 mb-8 md:grid-cols-2 xl:grid-cols-4">
+              <a href="/lec" class="flex items-center p-4 bg-white rounded-lg shadow-xs dark:bg-gray-800 hover:shadow-md transition">
+                <div class="p-3 mr-4 text-purple-500 bg-purple-100 rounded-full dark:text-purple-100 dark:bg-purple-500">
+                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"></path>
                   </svg>
                 </div>
                 <div>
-                  <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Active Subjects</p>
-                  <p class="text-xl font-bold text-gray-800 dark:text-white"><%= stats.subjectsCount %></p>
+                  <p class="mb-2 text-sm font-medium text-gray-600 dark:text-gray-400">Subjects</p>
+                  <p class="text-lg font-semibold text-gray-700 dark:text-gray-200"><%= stats.subjectsCount %></p>
                 </div>
               </a>
 
-              <a href="/Assignment" class="flex items-center p-5 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-md transition">
-                <div class="p-3 mr-4 text-blue-600 bg-blue-100 rounded-xl dark:text-blue-200 dark:bg-blue-900/60">
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+              <a href="/Assignment" class="flex items-center p-4 bg-white rounded-lg shadow-xs dark:bg-gray-800 hover:shadow-md transition">
+                <div class="p-3 mr-4 text-blue-500 bg-blue-100 rounded-full dark:text-blue-100 dark:bg-blue-500">
+                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path>
+                    <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"></path>
                   </svg>
                 </div>
                 <div>
-                  <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Assignments</p>
-                  <p class="text-xl font-bold text-gray-800 dark:text-white"><%= stats.assignmentsCount %></p>
+                  <p class="mb-2 text-sm font-medium text-gray-600 dark:text-gray-400">Assignments</p>
+                  <p class="text-lg font-semibold text-gray-700 dark:text-gray-200"><%= stats.assignmentsCount %></p>
                 </div>
               </a>
 
-              <a href="/grades" class="flex items-center p-5 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-md transition">
-                <div class="p-3 mr-4 text-emerald-600 bg-emerald-100 rounded-xl dark:text-emerald-200 dark:bg-emerald-900/60">
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+              <a href="/grades" class="flex items-center p-4 bg-white rounded-lg shadow-xs dark:bg-gray-800 hover:shadow-md transition">
+                <div class="p-3 mr-4 text-green-500 bg-green-100 rounded-full dark:text-green-100 dark:bg-green-500">
+                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path>
                   </svg>
                 </div>
                 <div>
-                  <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Average Grade</p>
-                  <p class="text-xl font-bold text-gray-800 dark:text-white"><%= stats.avgPercent %>%</p>
+                  <p class="mb-2 text-sm font-medium text-gray-600 dark:text-gray-400">Average Grade</p>
+                  <p class="text-lg font-semibold text-gray-700 dark:text-gray-200"><%= stats.avgPercent %>%</p>
                 </div>
               </a>
 
-              <a href="/Announcement" class="flex items-center p-5 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-md transition">
-                <div class="p-3 mr-4 text-amber-600 bg-amber-100 rounded-xl dark:text-amber-200 dark:bg-amber-900/60">
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+              <a href="/Announcement" class="flex items-center p-4 bg-white rounded-lg shadow-xs dark:bg-gray-800 hover:shadow-md transition">
+                <div class="p-3 mr-4 text-teal-500 bg-teal-100 rounded-full dark:text-teal-100 dark:bg-teal-500">
+                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 5v8a2 2 0 01-2 2h-5l-5 4v-4H4a2 2 0 01-2-2V5a2 2 0 012-2h12a2 2 0 012 2zM7 8H5v2h2V8zm2 0h2v2H9V8zm6 0h-2v2h2V8z" clip-rule="evenodd"></path>
                   </svg>
                 </div>
                 <div>
-                  <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Announcements</p>
-                  <p class="text-xl font-bold text-gray-800 dark:text-white"><%= stats.announcementsCount %></p>
+                  <p class="mb-2 text-sm font-medium text-gray-600 dark:text-gray-400">Announcements</p>
+                  <p class="text-lg font-semibold text-gray-700 dark:text-gray-200"><%= stats.announcementsCount %></p>
                 </div>
               </a>
             </div>
 
-            <!-- QR Card + Chart + Announcements -->
-            <div class="grid gap-6 lg:grid-cols-3">
-              <!-- Dynamic QR Pass -->
-              <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-6 flex flex-col items-center text-center">
-                <h2 class="text-base font-bold text-gray-800 dark:text-white mb-1">Your Digital ID QR Pass</h2>
-                <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">Scan to verify student/faculty attendance</p>
-                <div class="p-3 bg-white rounded-xl border border-gray-200 shadow-inner">
-                  <img class="w-40 h-40 object-contain" src="/qr" alt="User QR Code" />
-                </div>
-                <p class="mt-3 text-sm font-semibold text-gray-800 dark:text-white"><%= user.name %></p>
-                <p class="text-xs text-purple-600 dark:text-purple-400 font-mono">ID: <%= user.id %></p>
-              </div>
-
-              <!-- Performance Chart -->
-              <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-6">
-                <div class="flex items-center justify-between mb-4">
-                  <div>
-                    <h2 class="text-base font-bold text-gray-800 dark:text-white">Academic Performance Overview</h2>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">Scores across recent assessments</p>
-                  </div>
-                  <a href="/grades" class="text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline">Full Report →</a>
-                </div>
-                <div class="h-56">
-                  <canvas id="dashboardChart"></canvas>
+            <!-- Original Centered QR Code Card -->
+            <div class="flex justify-center mb-8">
+              <div class="max-w-sm w-full bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700">
+                <img class="rounded-t-lg mx-auto pt-4" src="/qr" alt="User QR Code" />
+                <div class="p-5 text-center">
+                  <h5 class="mb-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+                    this your QR code
+                  </h5>
+                  <p class="text-sm text-gray-600 dark:text-gray-300"><%= user.name %> (<%= user.userType %>)</p>
+                  <p class="text-xs text-purple-600 dark:text-purple-400 mt-1">ID: <%= user.id %></p>
                 </div>
               </div>
             </div>
 
-            <!-- Class Schedule -->
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 border-b border-gray-200 dark:border-gray-700">
-                <div>
-                  <h2 class="text-lg font-bold text-gray-800 dark:text-white">Weekly Class Schedule</h2>
-                  <p class="text-xs text-gray-500 dark:text-gray-400">Live timetable synced with database</p>
-                </div>
-
+            <!-- Original Class Schedule Table -->
+            <div class="container mx-auto py-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h3 class="text-lg font-semibold text-gray-700 dark:text-gray-200">Class schedule</h3>
                 <% if (user.userType === 'admin' || user.userType === 'teacher') { %>
-                <div class="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onclick="runAiSchedule()"
-                    id="aiScheduleBtn"
-                    class="px-3.5 py-2 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg shadow-sm transition"
-                  >
-                    ✨ AI Optimize Schedule
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  id="aiScheduleBtn"
+                  onclick="runAiSchedule()"
+                  class="bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 px-4 rounded-lg text-sm shadow transition"
+                >
+                  Generate schedule
+                </button>
                 <% } %>
               </div>
 
               <% if (user.userType === 'admin' || user.userType === 'teacher') { %>
-              <form action="/schedule" method="post" class="grid grid-cols-2 sm:grid-cols-6 gap-2 p-4 bg-gray-50 dark:bg-gray-700/40 border-b border-gray-200 dark:border-gray-700 text-xs">
-                <input type="text" name="Sname" placeholder="Subject Name" required class="px-2.5 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white" />
-                <input type="text" name="Short" placeholder="Short (e.g. AI)" required class="px-2.5 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white" />
-                <select name="Day" class="px-2.5 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
+              <form action="/schedule" method="post" class="grid grid-cols-2 sm:grid-cols-6 gap-2 mb-4 p-3 bg-white dark:bg-gray-800 rounded-lg shadow text-xs">
+                <input type="text" name="Sname" placeholder="Subject Name" required class="px-2.5 py-2 rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
+                <input type="text" name="Short" placeholder="Short (AI)" required class="px-2.5 py-2 rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
+                <select name="Day" class="px-2.5 py-2 rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white">
                   <option value="sunday">Sunday</option>
                   <option value="monday">Monday</option>
                   <option value="tuesday">Tuesday</option>
@@ -151,7 +116,7 @@
                   <option value="friday">Friday</option>
                   <option value="saturday">Saturday</option>
                 </select>
-                <select name="Time" class="px-2.5 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
+                <select name="Time" class="px-2.5 py-2 rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white">
                   <option value="8">8:00 AM</option>
                   <option value="9">9:00 AM</option>
                   <option value="10">10:00 AM</option>
@@ -160,26 +125,26 @@
                   <option value="13">1:00 PM</option>
                   <option value="14">2:00 PM</option>
                 </select>
-                <input type="text" name="room" placeholder="Room (Hall A1)" class="px-2.5 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white" />
-                <button type="submit" class="px-3 py-2 font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition">+ Add Slot</button>
+                <input type="text" name="room" placeholder="Room (Hall A1)" class="px-2.5 py-2 rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
+                <button type="submit" class="px-3 py-2 font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded transition">+ Add Slot</button>
               </form>
               <% } %>
 
-              <div class="overflow-x-auto">
-                <table class="w-full text-sm text-center border-collapse">
-                  <thead class="bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-200 text-xs uppercase">
-                    <tr>
-                      <th class="p-3 border-b border-r border-gray-200 dark:border-gray-600">Day</th>
-                      <th class="p-3 border-b border-r border-gray-200 dark:border-gray-600">8:00 AM</th>
-                      <th class="p-3 border-b border-r border-gray-200 dark:border-gray-600">9:00 AM</th>
-                      <th class="p-3 border-b border-r border-gray-200 dark:border-gray-600">10:00 AM</th>
-                      <th class="p-3 border-b border-r border-gray-200 dark:border-gray-600">11:00 AM</th>
-                      <th class="p-3 border-b border-r border-gray-200 dark:border-gray-600">12:00 PM</th>
-                      <th class="p-3 border-b border-r border-gray-200 dark:border-gray-600">1:00 PM</th>
-                      <th class="p-3 border-b border-gray-200 dark:border-gray-600">2:00 PM</th>
+              <div class="w-full overflow-x-auto bg-white rounded shadow dark:bg-gray-800 text-black dark:text-white">
+                <table class="table-fixed w-full min-w-[640px]">
+                  <thead>
+                    <tr class="border-b dark:border-gray-700">
+                      <th class="p-3 w-1/8 text-sm font-semibold">Day</th>
+                      <th class="p-3 w-1/8 text-sm font-semibold">8:00 AM</th>
+                      <th class="p-3 w-1/8 text-sm font-semibold">9:00 AM</th>
+                      <th class="p-3 w-1/8 text-sm font-semibold">10:00 AM</th>
+                      <th class="p-3 w-1/8 text-sm font-semibold">11:00 AM</th>
+                      <th class="p-3 w-1/8 text-sm font-semibold">12:00 PM</th>
+                      <th class="p-3 w-1/8 text-sm font-semibold">1:00 PM</th>
+                      <th class="p-3 w-1/8 text-sm font-semibold">2:00 PM</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                  <tbody>
                     <%
                       const daysList = [
                         { key: 'sunday', label: 'Sunday', short: 'Sun' },
@@ -193,28 +158,26 @@
                       const hours = [8, 9, 10, 11, 12, 13, 14];
                     %>
                     <% daysList.forEach(day => { %>
-                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition">
-                      <td class="p-3 font-bold text-gray-800 dark:text-white border-r border-gray-200 dark:border-gray-700 bg-gray-50/60 dark:bg-gray-800">
+                    <tr class="border-b dark:border-gray-700">
+                      <td class="p-3 border-r dark:border-gray-700 font-semibold text-center text-sm">
                         <span class="hidden md:inline"><%= day.label %></span>
                         <span class="md:hidden"><%= day.short %></span>
                       </td>
                       <% hours.forEach(hr => {
                         const slot = table.find(item => String(item.Day).toLowerCase() === day.key && Number(item.Time) === hr);
                       %>
-                      <td class="p-2 border-r border-gray-200 dark:border-gray-700 min-w-[95px]">
+                      <td class="p-3 border-r dark:border-gray-700 text-center text-xs relative group">
                         <% if (slot) { %>
-                        <div class="p-2 rounded-lg bg-purple-50 dark:bg-purple-900/50 border border-purple-200 dark:border-purple-700 text-left relative group">
-                          <p class="font-bold text-xs text-purple-800 dark:text-purple-200 truncate hidden lg:block"><%= slot.Sname %></p>
-                          <p class="font-bold text-xs text-purple-800 dark:text-purple-200 lg:hidden"><%= slot.Short %></p>
-                          <p class="text-[11px] text-gray-500 dark:text-gray-300 truncate"><%= slot.room || 'Hall A1' %></p>
+                          <span class="hidden md:inline font-semibold text-purple-700 dark:text-purple-300"><%= slot.Sname %></span>
+                          <span class="md:hidden font-semibold text-purple-700 dark:text-purple-300"><%= slot.Short %></span>
+                          <div class="text-[11px] text-gray-500 dark:text-gray-400"><%= slot.room || 'Hall A1' %></div>
                           <% if (user.userType === 'admin' || user.userType === 'teacher') { %>
                           <form action="/schedule/<%= slot._id %>/delete" method="post" class="inline">
-                            <button type="submit" title="Remove slot" class="hidden group-hover:inline-flex absolute top-1 right-1 text-[10px] text-red-500 hover:text-red-700 font-bold">✕</button>
+                            <button type="submit" title="Remove slot" class="hidden group-hover:inline-flex absolute top-1 right-1 text-[10px] text-red-500 font-bold">✕</button>
                           </form>
                           <% } %>
-                        </div>
                         <% } else { %>
-                        <span class="text-gray-300 dark:text-gray-600 text-xs">—</span>
+                          <span class="text-gray-400">-</span>
                         <% } %>
                       </td>
                       <% }) %>
@@ -222,26 +185,6 @@
                     <% }) %>
                   </tbody>
                 </table>
-              </div>
-            </div>
-
-            <!-- Latest Announcements -->
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-6">
-              <div class="flex items-center justify-between mb-4">
-                <h2 class="text-lg font-bold text-gray-800 dark:text-white">Latest Announcements</h2>
-                <a href="/Announcement" class="text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline">View All →</a>
-              </div>
-              <div class="grid gap-4 md:grid-cols-3">
-                <% (announcements || []).slice(0, 3).forEach(ann => { %>
-                <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600">
-                  <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200"><%= ann.category %></span>
-                    <span class="text-[11px] text-gray-400"><%= ann.authorName %></span>
-                  </div>
-                  <h3 class="font-bold text-sm text-gray-900 dark:text-white"><%= ann.title %></h3>
-                  <p class="text-xs text-gray-600 dark:text-gray-300 mt-1 line-clamp-2"><%= ann.message %></p>
-                </div>
-                <% }) %>
               </div>
             </div>
           </div>
@@ -256,48 +199,22 @@
         const btn = document.getElementById('aiScheduleBtn');
         if (btn) {
           btn.disabled = true;
-          btn.textContent = 'Optimizing...';
+          btn.textContent = 'Generating...';
         }
         try {
           await fetch('/runai');
-          location.reload();
+          if (window.parotGo) {
+            window.parotGo('/dashboard');
+          } else {
+            location.reload();
+          }
         } catch (e) {
           if (btn) {
             btn.disabled = false;
-            btn.textContent = '✨ AI Optimize Schedule';
+            btn.textContent = 'Generate schedule';
           }
         }
       }
-
-      document.addEventListener('DOMContentLoaded', () => {
-        const ctx = document.getElementById('dashboardChart');
-        if (!ctx || typeof Chart === 'undefined') return;
-        const labels = <%- JSON.stringify((grades || []).slice(0, 6).map(g => g.subject + ' (' + g.assessment + ')')) %>;
-        const values = <%- JSON.stringify((grades || []).slice(0, 6).map(g => Math.round((g.score / (g.maxScore || 100)) * 100))) %>;
-
-        new Chart(ctx, {
-          type: 'bar',
-          data: {
-            labels: labels.length ? labels : ['Math', 'English', 'Arabic', 'Programming'],
-            datasets: [
-              {
-                label: 'Score (%)',
-                data: values.length ? values : [90, 86, 80, 95],
-                backgroundColor: ['#7c3aed', '#4f46e5', '#2563eb', '#06b6d4', '#10b981', '#f59e0b'],
-                borderRadius: 6,
-              },
-            ],
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            legend: { display: false },
-            scales: {
-              yAxes: [{ ticks: { beginAtZero: true, max: 100 } }],
-            },
-          },
-        });
-      });
     </script>
   </body>
 </html>

@@ -1,61 +1,63 @@
 <!DOCTYPE html>
 <html :class="{ 'theme-dark': dark }" x-data="data()" lang="en">
   <head>
-    <% const pageTitle = 'Reports'; %>
+    <% const pageTitle = 'Report'; %>
     <%- include('partials/head') %>
   </head>
-  <body class="bg-gray-50 dark:bg-gray-900">
-    <div class="flex h-screen" :class="{ 'overflow-hidden': isSideMenuOpen }">
+  <body>
+    <div
+      class="flex h-screen bg-gray-50 dark:bg-purple-900"
+      :class="{ 'overflow-hidden': isSideMenuOpen }"
+    >
       <% const activePage = 'reports'; %>
       <%- include('partials/sidebar') %>
 
-      <div class="flex flex-col flex-1 w-full overflow-hidden">
+      <div class="flex flex-col flex-1 w-full">
         <%- include('partials/header') %>
 
-        <main class="h-full overflow-y-auto p-6">
-          <div class="container mx-auto max-w-5xl space-y-6">
-            <div>
-              <h1 class="text-2xl font-extrabold text-gray-900 dark:text-white">Academic & Behavior Reports</h1>
-              <p class="text-sm text-gray-500 dark:text-gray-400">Submit student progress reports and track resolution status</p>
-            </div>
+        <main id="parot-main" class="h-full overflow-y-auto bg-blue-200 dark:bg-purple-900 p-6">
+          <div class="container mx-auto max-w-4xl space-y-6">
+            <h2 class="text-2xl font-semibold text-gray-800 dark:text-white">
+              Report
+            </h2>
 
             <% if (typeof notice !== 'undefined' && notice) { %>
-            <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/40 border border-emerald-200 dark:border-emerald-700 text-sm text-emerald-700 dark:text-emerald-200">
+            <div class="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-900/40 border border-emerald-200 dark:border-emerald-700 text-sm text-emerald-700 dark:text-emerald-200">
               <%= notice %>
             </div>
             <% } %>
 
-            <!-- Fixed Report Form (previously broken: missing POST route, type=email on Teacher-name, broken form=usrform) -->
-            <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
-              <h2 class="text-base font-bold text-gray-900 dark:text-white mb-4">Submit New Report</h2>
+            <div class="bg-white rounded-lg shadow dark:border dark:bg-gray-800 dark:border-gray-700 p-6 sm:p-8">
+              <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Submit a Report</h3>
               <form action="/Report" method="post" class="space-y-4">
                 <div class="grid gap-4 sm:grid-cols-3">
                   <div>
-                    <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Student Name</label>
-                    <input type="text" name="studentName" required placeholder="e.g. Sohib Khaled" class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
+                    <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Student name</label>
+                    <input type="text" name="studentName" required placeholder="e.g. Sohib Khaled" class="bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
                   </div>
                   <div>
-                    <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Teacher Name</label>
-                    <input type="text" name="teacherName" required value="<%= user.userType === 'teacher' ? user.name : '' %>" placeholder="e.g. Dr. Ahmed Tawfik" class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
+                    <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Teacher name</label>
+                    <input type="text" name="teacherName" required value="<%= user.userType === 'teacher' ? user.name : '' %>" placeholder="e.g. Dr. Ahmed Tawfik" class="bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
                   </div>
                   <div>
-                    <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Subject</label>
-                    <input type="text" name="subject" placeholder="e.g. Programming (1)" class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
+                    <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Subject</label>
+                    <input type="text" name="subject" placeholder="e.g. Programming (1)" class="bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
                   </div>
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Report Details</label>
-                  <textarea name="message" rows="3" required placeholder="Write your report details here..." class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white"></textarea>
+                  <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Report details</label>
+                  <textarea name="message" rows="3" required placeholder="Write your report here..." class="bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"></textarea>
                 </div>
-                <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition">Submit Report</button>
+                <button type="submit" class="w-full sm:w-auto text-white bg-purple-800 hover:bg-blue-700 font-medium rounded-lg text-sm px-6 py-2.5 dark:bg-purple-600 dark:hover:bg-purple-700">
+                  Submit Report
+                </button>
               </form>
             </div>
 
-            <!-- Reports List -->
             <div class="space-y-3">
-              <h2 class="text-lg font-bold text-gray-800 dark:text-white">Submitted Reports (<%= (reports || []).length %>)</h2>
+              <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Submitted Reports (<%= (reports || []).length %>)</h3>
               <% (reports || []).forEach(rep => { %>
-              <div class="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-sm border border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="bg-white dark:bg-gray-800 rounded-lg p-5 shadow flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <div class="flex items-center gap-2 mb-1">
                     <span class="px-2.5 py-0.5 text-xs font-bold rounded-full <%= rep.status === 'Resolved' ? 'bg-emerald-100 text-emerald-700' : rep.status === 'In Review' ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700' %>">
@@ -68,12 +70,12 @@
                 </div>
                 <% if (user.userType === 'admin' || user.userType === 'teacher') { %>
                 <form action="/reports/<%= rep._id %>/status" method="post" class="flex items-center gap-2 flex-shrink-0">
-                  <select name="status" class="px-2.5 py-1.5 text-xs rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white">
+                  <select name="status" class="px-2.5 py-1.5 text-xs rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white">
                     <option value="Open" <%= rep.status === 'Open' ? 'selected' : '' %>>Open</option>
                     <option value="In Review" <%= rep.status === 'In Review' ? 'selected' : '' %>>In Review</option>
                     <option value="Resolved" <%= rep.status === 'Resolved' ? 'selected' : '' %>>Resolved</option>
                   </select>
-                  <button type="submit" class="px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">Update</button>
+                  <button type="submit" class="px-3 py-1.5 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded">Update</button>
                 </form>
                 <% } %>
               </div>

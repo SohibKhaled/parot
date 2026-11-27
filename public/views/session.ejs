@@ -1,77 +1,73 @@
 <!DOCTYPE html>
 <html :class="{ 'theme-dark': dark }" x-data="data()" lang="en">
   <head>
-    <% const pageTitle = 'Live Sessions'; %>
+    <% const pageTitle = 'Session'; %>
     <%- include('partials/head') %>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   </head>
-  <body class="bg-gray-50 dark:bg-gray-900">
-    <div class="flex h-screen" :class="{ 'overflow-hidden': isSideMenuOpen }">
+  <body>
+    <div
+      class="flex h-screen bg-gray-50 dark:bg-purple-900"
+      :class="{ 'overflow-hidden': isSideMenuOpen }"
+    >
       <% const activePage = 'session'; %>
       <%- include('partials/sidebar') %>
 
-      <div class="flex flex-col flex-1 w-full overflow-hidden">
+      <div class="flex flex-col flex-1 w-full">
         <%- include('partials/header') %>
 
-        <main class="h-full overflow-y-auto p-6">
-          <div class="container mx-auto max-w-6xl space-y-6">
-            <div>
-              <h1 class="text-2xl font-extrabold text-gray-900 dark:text-white">Live Video Sessions & Study Rooms</h1>
-              <p class="text-sm text-gray-500 dark:text-gray-400">Create a room in one click or join an existing room code</p>
-            </div>
+        <main id="parot-main" class="h-full overflow-y-auto">
+          <div class="container px-6 mx-auto grid pb-8">
+            <h2 class="my-6 text-2xl font-semibold text-gray-700 dark:text-gray-200">
+              Live Session
+            </h2>
 
             <div class="grid gap-6 lg:grid-cols-2 items-start">
-              <!-- Create / Join Card -->
-              <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 space-y-5">
+              <div class="bg-white dark:bg-gray-800 rounded-lg p-6 shadow space-y-5">
                 <div>
-                  <h2 class="text-lg font-bold text-gray-900 dark:text-white">Start or Join a Meeting</h2>
-                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Includes HD WebRTC video/audio, live chat, screen sharing, and collaborative whiteboard.</p>
+                  <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Start or Join a Meeting</h3>
+                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">HD WebRTC video/audio, live chat, screen sharing, and whiteboard.</p>
                 </div>
 
                 <button
                   type="button"
                   id="createroom"
-                  class="w-full py-3.5 px-6 text-sm font-bold text-white parot-gradient rounded-xl shadow-md hover:opacity-95 transition flex items-center justify-center gap-2"
+                  class="w-full py-3 px-6 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg shadow transition flex items-center justify-center gap-2"
                 >
-                  <i class="fas fa-video"></i>
-                  <span>Create Instant Live Room</span>
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                  </svg>
+                  <span>Create Room</span>
                 </button>
-
-                <div class="relative flex py-1 items-center">
-                  <div class="flex-grow border-t border-gray-200 dark:border-gray-700"></div>
-                  <span class="flex-shrink mx-3 text-xs text-gray-400 uppercase font-semibold">Or Join With Code</span>
-                  <div class="flex-grow border-t border-gray-200 dark:border-gray-700"></div>
-                </div>
 
                 <div class="flex gap-2">
                   <input
                     type="text"
                     name="room"
                     spellcheck="false"
-                    placeholder="Enter Room Code (e.g. a1b2c3d4e)"
+                    placeholder="Enter Room Code"
                     id="roomcode"
-                    class="flex-1 px-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    class="flex-1 px-4 py-2 text-sm bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
                   />
                   <button
                     type="button"
                     id="joinroom"
-                    class="px-5 py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition"
+                    class="px-5 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition"
                   >
                     Join Room
                   </button>
                 </div>
 
                 <% if (typeof activeRooms !== 'undefined' && activeRooms.length > 0) { %>
-                <div class="pt-4 border-t border-gray-100 dark:border-gray-700">
+                <div class="pt-4 border-t border-gray-200 dark:border-gray-700">
                   <p class="text-xs font-bold uppercase text-gray-400 mb-2">Active Rooms Right Now</p>
                   <div class="space-y-2">
                     <% activeRooms.forEach(r => { %>
-                    <div class="flex items-center justify-between p-2.5 rounded-lg bg-purple-50 dark:bg-gray-700/60 border border-purple-100 dark:border-gray-600">
+                    <div class="flex items-center justify-between p-2.5 rounded bg-purple-50 dark:bg-gray-700 border border-purple-100 dark:border-gray-600">
                       <div>
                         <span class="font-mono text-xs font-bold text-purple-700 dark:text-purple-300"><%= r.id %></span>
                         <span class="ml-2 text-xs text-gray-500 dark:text-gray-300"><%= r.count %> participant(s)</span>
                       </div>
-                      <a href="/room?room=<%= encodeURIComponent(r.id) %>" class="px-3 py-1 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg">Join</a>
+                      <a href="/room?room=<%= encodeURIComponent(r.id) %>" class="px-3 py-1 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded">Join</a>
                     </div>
                     <% }) %>
                   </div>
@@ -79,35 +75,36 @@
                 <% } %>
               </div>
 
-              <!-- Camera / Mic Preview -->
-              <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+              <div class="bg-white dark:bg-gray-800 rounded-lg p-6 shadow">
                 <div class="flex items-center justify-between mb-3">
-                  <h2 class="text-sm font-bold text-gray-800 dark:text-white">Camera & Microphone Check</h2>
+                  <h3 class="text-sm font-semibold text-gray-800 dark:text-white">Camera & Mic Preview</h3>
                   <span id="mediaStatusBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">Checking devices...</span>
                 </div>
-                <div class="relative rounded-xl overflow-hidden bg-gray-900 aspect-video flex items-center justify-center">
+                <div class="relative rounded-lg overflow-hidden bg-gray-900 aspect-video flex items-center justify-center">
                   <video class="video-self w-full h-full object-cover" autoplay muted playsinline></video>
                   <div id="cameraFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center text-gray-400 text-sm p-4 text-center">
-                    <i class="fas fa-video-slash text-3xl mb-2"></i>
-                    <p>No camera preview available. You can still join rooms with chat & whiteboard!</p>
+                    <p>No camera preview available. You can still join rooms with chat & whiteboard.</p>
                   </div>
                 </div>
                 <div class="flex justify-center gap-3 mt-4">
                   <button type="button" class="w-11 h-11 rounded-full bg-purple-600 text-white flex items-center justify-center hover:bg-purple-700 transition" id="mic" title="Toggle Microphone">
-                    <i class="fas fa-microphone"></i>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                    </svg>
                   </button>
                   <button type="button" class="w-11 h-11 rounded-full bg-purple-600 text-white flex items-center justify-center hover:bg-purple-700 transition" id="webcam" title="Toggle Camera">
-                    <i class="fas fa-video"></i>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                    </svg>
                   </button>
                 </div>
               </div>
             </div>
           </div>
+          <script src="/js/landing.js"></script>
         </main>
       </div>
     </div>
-
-    <script src="/js/landing.js"></script>
     <%- include('partials/chatbot') %>
   </body>
 </html>

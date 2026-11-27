@@ -1,66 +1,112 @@
 <!DOCTYPE html>
 <html :class="{ 'theme-dark': dark }" x-data="data()" lang="en">
   <head>
-    <% const pageTitle = 'Study Tools'; %>
+    <% const pageTitle = 'Study'; %>
     <%- include('partials/head') %>
   </head>
-  <body class="bg-gray-50 dark:bg-gray-900">
-    <div class="flex h-screen" :class="{ 'overflow-hidden': isSideMenuOpen }">
+  <body>
+    <div
+      class="flex h-screen bg-gray-50 dark:bg-purple-900"
+      :class="{ 'overflow-hidden': isSideMenuOpen }"
+    >
       <% const activePage = 'study'; %>
       <%- include('partials/sidebar') %>
 
-      <div class="flex flex-col flex-1 w-full overflow-hidden">
+      <div class="flex flex-col flex-1 w-full">
         <%- include('partials/header') %>
 
-        <main class="h-full overflow-y-auto p-6">
-          <div class="container mx-auto max-w-6xl space-y-6">
-            <div>
-              <h1 class="text-2xl font-extrabold text-gray-900 dark:text-white">Study Tools Suite</h1>
-              <p class="text-sm text-gray-500 dark:text-gray-400">Everything you need to focus, collaborate, and master your coursework</p>
-            </div>
+        <main id="parot-main" class="h-full overflow-y-auto">
+          <div class="container px-6 mx-auto grid">
+            <h2 class="my-6 text-2xl font-semibold text-gray-700 dark:text-gray-200">
+              Study
+            </h2>
 
-            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col hover:shadow-lg transition">
-                <div class="h-36 parot-gradient flex items-center justify-center text-white text-4xl">⏱️</div>
-                <div class="p-5 flex-1 flex flex-col">
-                  <h3 class="text-lg font-bold text-gray-900 dark:text-white">Pomodoro Timer</h3>
-                  <p class="text-sm text-gray-600 dark:text-gray-300 mt-1 flex-1">25-minute deep focus intervals with 5-minute breaks and ambient rain audio.</p>
-                  <a href="/Pomodoro1" class="mt-4 inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition">
-                    Start Focusing →
-                  </a>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pb-8">
+              <!-- Pomodoro Card -->
+              <div class="mx-2 mt-4 block rounded-lg bg-blue-50 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:text-white dark:bg-gray-800 flex flex-col">
+                <a href="/Pomodoro1">
+                  <img class="rounded-t-lg w-full h-48 object-cover" src="/assets/img/pomodoro.jpg" alt="Pomodoro" onerror="this.src='/assets/img/Study1.png'" />
+                </a>
+                <div class="p-6 flex-1 flex flex-col">
+                  <h5 class="mb-2 text-xl font-medium leading-tight text-neutral-800 dark:text-neutral-50">
+                    Pomodoro
+                  </h5>
+                  <p class="mb-4 text-base text-neutral-600 dark:text-neutral-200 flex-1">
+                    Boost your productivity using 25-minute focus sessions and short breaks with soothing background sound.
+                  </p>
+                  <button
+                    type="button"
+                    onclick="parotGo('/Pomodoro1')"
+                    class="self-start inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700 focus:outline-none"
+                  >
+                    Start Pomodoro
+                  </button>
                 </div>
               </div>
 
-              <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col hover:shadow-lg transition">
-                <div class="h-36 bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-white text-4xl">🎥</div>
-                <div class="p-5 flex-1 flex flex-col">
-                  <h3 class="text-lg font-bold text-gray-900 dark:text-white">Study with Friends</h3>
-                  <p class="text-sm text-gray-600 dark:text-gray-300 mt-1 flex-1">Create live video rooms with screen sharing, chat, and collaborative whiteboard.</p>
-                  <a href="/withfriends" class="mt-4 inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition">
-                    Open Room →
-                  </a>
+              <!-- Study with Friends Card -->
+              <div class="mx-2 mt-4 block rounded-lg bg-blue-50 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:text-white dark:bg-gray-800 flex flex-col">
+                <a href="/withfriends">
+                  <img class="rounded-t-lg w-full h-48 object-cover" src="/assets/img/withfriends.jpg" alt="Study with friends" onerror="this.src='/assets/img/Study2.png'" />
+                </a>
+                <div class="p-6 flex-1 flex flex-col">
+                  <h5 class="mb-2 text-xl font-medium leading-tight text-neutral-800 dark:text-neutral-50">
+                    Study with friends
+                  </h5>
+                  <p class="mb-4 text-base text-neutral-600 dark:text-neutral-200 flex-1">
+                    Join or create a live video study room with classmates to discuss lectures, share your screen, and stay motivated.
+                  </p>
+                  <button
+                    type="button"
+                    onclick="parotGo('/withfriends')"
+                    class="self-start inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700 focus:outline-none"
+                  >
+                    Join Room
+                  </button>
                 </div>
               </div>
 
-              <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col hover:shadow-lg transition">
-                <div class="h-36 bg-gradient-to-br from-emerald-600 to-teal-500 flex items-center justify-center text-white text-4xl">🤖</div>
-                <div class="p-5 flex-1 flex flex-col">
-                  <h3 class="text-lg font-bold text-gray-900 dark:text-white">Study with PAROT AI</h3>
-                  <p class="text-sm text-gray-600 dark:text-gray-300 mt-1 flex-1">Ask complex study questions, get step-by-step explanations, and practice concepts.</p>
-                  <a href="/ParotAI" class="mt-4 inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition">
-                    Ask AI →
-                  </a>
+              <!-- Ask PAROT AI Card -->
+              <div class="mx-2 mt-4 block rounded-lg bg-blue-50 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:text-white dark:bg-gray-800 flex flex-col">
+                <a href="/ParotAI">
+                  <img class="rounded-t-lg w-full h-48 object-cover" src="/assets/img/ai.jpg" alt="PAROT AI" onerror="this.src='/assets/img/ai.png'" />
+                </a>
+                <div class="p-6 flex-1 flex flex-col">
+                  <h5 class="mb-2 text-xl font-medium leading-tight text-neutral-800 dark:text-neutral-50">
+                    Study with PAROT AI
+                  </h5>
+                  <p class="mb-4 text-base text-neutral-600 dark:text-neutral-200 flex-1">
+                    Get instant explanations, summaries, and Q&A assistance from your personal PAROT AI tutor.
+                  </p>
+                  <button
+                    type="button"
+                    onclick="parotGo('/ParotAI')"
+                    class="self-start inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700 focus:outline-none"
+                  >
+                    Ask AI
+                  </button>
                 </div>
               </div>
 
-              <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col hover:shadow-lg transition">
-                <div class="h-36 bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white text-4xl">📝</div>
-                <div class="p-5 flex-1 flex flex-col">
-                  <h3 class="text-lg font-bold text-gray-900 dark:text-white">PAROT Office</h3>
-                  <p class="text-sm text-gray-600 dark:text-gray-300 mt-1 flex-1">Built-in quick document scratchpad plus direct links to Docs, Sheets, and Slides.</p>
-                  <a href="/Office" class="mt-4 inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition">
-                    Open Office →
-                  </a>
+              <!-- PAROT Office Card -->
+              <div class="mx-2 mt-4 block rounded-lg bg-blue-50 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:text-white dark:bg-gray-800 flex flex-col">
+                <a href="/Office">
+                  <img class="rounded-t-lg w-full h-48 object-cover" src="/assets/img/office.jpg" alt="PAROT Office" onerror="this.src='/assets/img/programming.png'" />
+                </a>
+                <div class="p-6 flex-1 flex flex-col">
+                  <h5 class="mb-2 text-xl font-medium leading-tight text-neutral-800 dark:text-neutral-50">
+                    PAROT Office
+                  </h5>
+                  <p class="mb-4 text-base text-neutral-600 dark:text-neutral-200 flex-1">
+                    Write study notes directly in your built-in scratchpad or launch Docs, Sheets, and Slides.
+                  </p>
+                  <button
+                    type="button"
+                    onclick="parotGo('/Office')"
+                    class="self-start inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700 focus:outline-none"
+                  >
+                    Open Office
+                  </button>
                 </div>
               </div>
             </div>

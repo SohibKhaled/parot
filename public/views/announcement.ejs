@@ -1,72 +1,77 @@
 <!DOCTYPE html>
 <html :class="{ 'theme-dark': dark }" x-data="data()" lang="en">
   <head>
-    <% const pageTitle = 'Announcements'; %>
+    <% const pageTitle = 'Announcement'; %>
     <%- include('partials/head') %>
   </head>
-  <body class="bg-gray-50 dark:bg-gray-900">
-    <div class="flex h-screen" :class="{ 'overflow-hidden': isSideMenuOpen }">
+  <body>
+    <div
+      class="flex h-screen bg-gray-50 dark:bg-purple-900"
+      :class="{ 'overflow-hidden': isSideMenuOpen }"
+    >
       <% const activePage = 'announcements'; %>
       <%- include('partials/sidebar') %>
 
-      <div class="flex flex-col flex-1 w-full overflow-hidden">
+      <div class="flex flex-col flex-1 w-full">
         <%- include('partials/header') %>
 
-        <main class="h-full overflow-y-auto p-6">
-          <div class="container mx-auto max-w-5xl space-y-6">
-            <div>
-              <h1 class="text-2xl font-extrabold text-gray-900 dark:text-white">Announcements & Alerts</h1>
-              <p class="text-sm text-gray-500 dark:text-gray-400">Official course updates, quiz reminders, and platform notices</p>
-            </div>
+        <main id="parot-main" class="h-full overflow-y-auto">
+          <div class="container px-6 mx-auto grid">
+            <h2 class="my-6 text-2xl font-semibold text-gray-700 dark:text-gray-200">
+              Announcement
+            </h2>
 
             <% if (user.userType === 'teacher' || user.userType === 'admin') { %>
-            <form action="/announcements" method="post" class="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-sm border border-gray-200 dark:border-gray-700 space-y-3">
-              <h2 class="text-base font-bold text-gray-900 dark:text-white">Publish New Announcement</h2>
+            <form action="/announcements" method="post" class="bg-white dark:bg-gray-800 rounded-lg p-5 mb-6 shadow space-y-3">
+              <h3 class="text-base font-semibold text-gray-700 dark:text-gray-200">Publish New Announcement</h3>
               <div class="grid gap-3 sm:grid-cols-3">
-                <input type="text" name="title" placeholder="Title (e.g. Midterm Schedule)" required class="px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
-                <select name="category" class="px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white">
+                <input type="text" name="title" placeholder="Title (e.g. Midterm Schedule)" required class="px-3 py-2 text-sm rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
+                <select name="category" class="px-3 py-2 text-sm rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white">
                   <option value="General">General</option>
                   <option value="Quiz">Quiz</option>
                   <option value="Schedule">Schedule</option>
                   <option value="Assignment">Assignment</option>
                   <option value="System">System</option>
                 </select>
-                <select name="priority" class="px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white">
+                <select name="priority" class="px-3 py-2 text-sm rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white">
                   <option value="normal">Normal Priority</option>
                   <option value="important">Important</option>
                   <option value="urgent">Urgent</option>
                 </select>
               </div>
               <div class="flex flex-col sm:flex-row gap-3">
-                <input type="text" name="message" placeholder="Write announcement message..." required class="flex-1 px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
-                <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition">Publish</button>
+                <input type="text" name="message" placeholder="Write announcement message..." required class="flex-1 px-3 py-2 text-sm rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
+                <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded transition">Publish</button>
               </div>
             </form>
             <% } %>
 
-            <div class="space-y-4">
-              <% (announcements || []).forEach(ann => {
-                const badgeColor =
-                  ann.priority === 'urgent'
-                    ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200'
-                    : ann.priority === 'important'
-                    ? 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200'
-                    : 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200';
-              %>
-              <div class="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-sm border border-gray-200 dark:border-gray-700 flex items-start justify-between gap-4">
-                <div class="space-y-1.5">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="px-2.5 py-0.5 text-xs font-bold rounded-full <%= badgeColor %>"><%= ann.category %></span>
-                    <span class="text-xs text-gray-400">By <strong><%= ann.authorName %></strong> (<%= ann.authorRole %>)</span>
+            <div class="space-y-6 pb-8">
+              <% (announcements || []).forEach(ann => { %>
+              <div class="max-w-3xl mx-auto">
+                <div class="relative group">
+                  <div class="absolute -inset-1 bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg blur opacity-25 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
+                  <div class="relative px-7 py-6 bg-white ring-1 ring-gray-900/5 rounded-lg flex items-start justify-between gap-4 dark:bg-gray-800">
+                    <div class="flex items-start space-x-4">
+                      <svg class="w-8 h-8 text-purple-600 flex-shrink-0" fill="none" viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6.75 6.75C6.75 5.64543 7.64543 4.75 8.75 4.75H15.25C16.3546 4.75 17.25 5.64543 17.25 6.75V19.25L12 14.75L6.75 19.25V6.75Z"></path>
+                      </svg>
+                      <div class="space-y-2">
+                        <p class="text-slate-800 dark:text-white font-semibold">
+                          <%= ann.title %>
+                          <span class="ml-2 text-xs px-2 py-0.5 rounded bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200"><%= ann.category %></span>
+                        </p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300"><%= ann.message %></p>
+                        <p class="text-xs text-gray-400">By <%= ann.authorName %> (<%= ann.authorRole %>)</p>
+                      </div>
+                    </div>
+                    <% if (user.userType === 'admin' || user.userType === 'teacher') { %>
+                    <form action="/announcements/<%= ann._id %>/delete" method="post">
+                      <button type="submit" class="text-xs font-semibold text-red-500 hover:text-red-700 px-2 py-1 rounded">Delete</button>
+                    </form>
+                    <% } %>
                   </div>
-                  <h3 class="text-lg font-bold text-gray-900 dark:text-white"><%= ann.title %></h3>
-                  <p class="text-sm text-gray-600 dark:text-gray-300"><%= ann.message %></p>
                 </div>
-                <% if (user.userType === 'admin' || user.userType === 'teacher') { %>
-                <form action="/announcements/<%= ann._id %>/delete" method="post">
-                  <button type="submit" class="text-xs font-semibold text-red-500 hover:text-red-700 px-2 py-1 rounded">Delete</button>
-                </form>
-                <% } %>
               </div>
               <% }) %>
             </div>

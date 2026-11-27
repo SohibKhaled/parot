@@ -4,41 +4,40 @@
   const navItems = [
     { id: 'dashboard', href: '/dashboard', label: 'Dashboard', roles: ['student', 'teacher', 'admin'], icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
     { id: 'lectures', href: '/lec', label: 'Lectures', roles: ['student', 'teacher', 'admin'], icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253' },
-    { id: 'assignments', href: '/Assignment', label: 'Assignments', roles: ['student', 'teacher', 'admin'], icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4' },
-    { id: 'grades', href: '/grades', label: 'Grades', roles: ['student', 'teacher', 'admin'], icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' },
-    { id: 'study', href: '/Study', label: 'Study Tools', roles: ['student', 'teacher', 'admin'], icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z' },
-    { id: 'quiz', href: '/quiz', label: 'Quizzes', roles: ['student', 'teacher', 'admin'], icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' },
-    { id: 'session', href: '/session', label: 'Live Sessions', roles: ['student', 'teacher', 'admin'], icon: 'M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z' },
-    { id: 'ai', href: '/ParotAI', label: 'Ask PAROT AI', roles: ['student', 'teacher', 'admin'], icon: 'M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z' },
-    { id: 'announcements', href: '/Announcement', label: 'Announcements', roles: ['student', 'teacher', 'admin'], icon: 'M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z' },
-    { id: 'reports', href: '/Report', label: 'Reports', roles: ['teacher', 'admin', 'student'], icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' },
-    { id: 'admin', href: '/admin/users', label: 'Admin & System', roles: ['admin'], icon: 'M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4' },
+    { id: 'assignments', href: '/Assignment', label: 'Assignments', roles: ['student', 'teacher', 'admin'], icon: 'M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z' },
+    { id: 'grades', href: '/grades', label: 'Grades', roles: ['student', 'teacher', 'admin'], icon: 'M4 4.5V19a1 1 0 001 1h15M7 14l4-4 4 4 5-5m0 0h-3.207M20 9v3.207' },
+    { id: 'study', href: '/Study', label: 'StudyTools', roles: ['student', 'teacher', 'admin'], icon: 'M5 19V4a1 1 0 011-1h12a1 1 0 011 1v13H7a2 2 0 00-2 2zm0 0a2 2 0 002 2h12M9 3v14m7 0v4' },
+    { id: 'quiz', href: '/quiz', label: 'Quiz', roles: ['student', 'teacher', 'admin'], icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' },
+    { id: 'session', href: '/session', label: 'Create Session', roles: ['teacher', 'admin'], icon: 'M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z' },
+    { id: 'reports', href: '/Report', label: 'Reports', roles: ['teacher', 'admin'], icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' },
+    { id: 'admin', href: '/admin/users', label: 'System Status', roles: ['admin'], icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z' },
   ];
 %>
 
-<!-- Desktop Sidebar -->
-<aside class="z-20 hidden w-64 overflow-y-auto bg-white dark:bg-gray-800 md:block flex-shrink-0 border-r border-gray-200 dark:border-gray-700">
-  <div class="py-5 text-gray-600 dark:text-gray-300">
-    <a href="/dashboard" class="flex items-center px-6 mb-6 text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">
-      <img class="w-9 h-9 mr-3 rounded-lg" src="/PLogo.png" alt="PAROT logo" />
-      <span>PAROT</span>
-      <span class="ml-2 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200"><%= role %></span>
+<!-- Desktop sidebar -->
+<aside class="z-20 hidden w-64 overflow-y-auto bg-white dark:bg-gray-800 md:block flex-shrink-0">
+  <div class="py-4 text-gray-600 dark:text-gray-400">
+    <a href="/dashboard" class="flex items-center px-6 mb-6 text-2xl font-semibold text-gray-900 dark:text-white">
+      <img class="w-8 h-8 mr-2" src="/PLogo.png" alt="logo" />
+      PAROT
     </a>
-
-    <ul class="space-y-1">
+    <ul class="mt-6">
       <% navItems.filter(i => i.roles.includes(role)).forEach(item => { const isActive = active === item.id; %>
-      <li class="relative px-4">
-        <% if (isActive) { %>
-        <span class="absolute inset-y-1 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg" aria-hidden="true"></span>
-        <% } %>
+      <li class="relative px-6 py-3" data-nav-href="<%= item.href %>">
+        <span
+          data-active-bar
+          style="display: <%= isActive ? 'block' : 'none' %>;"
+          class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
+          aria-hidden="true"
+        ></span>
         <a
+          class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 <%= isActive ? 'text-gray-800 dark:text-gray-100' : '' %>"
           href="<%= item.href %>"
-          class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-colors duration-150 <%= isActive ? 'bg-purple-50 text-purple-700 dark:bg-gray-700 dark:text-white font-semibold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white' %>"
         >
-          <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="<%= item.icon %>"></path>
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" stroke="currentColor">
+            <path d="<%= item.icon %>"></path>
           </svg>
-          <span class="ml-3"><%= item.label %></span>
+          <span class="ml-4"><%= item.label %></span>
         </a>
       </li>
       <% }) %>
@@ -46,16 +45,18 @@
 
     <% if (role === 'admin') { %>
     <div class="px-6 my-6">
-      <a href="/register" class="flex items-center justify-between w-full px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 bg-purple-600 rounded-lg hover:bg-purple-700 shadow-sm">
-        <span>Create Account</span>
-        <span aria-hidden="true">+</span>
+      <a href="/register">
+        <button class="flex items-center justify-between w-full px-4 py-2 text-sm font-medium leading-5 text-white transition-colors duration-150 bg-purple-600 border border-transparent rounded-lg active:bg-purple-600 hover:bg-purple-700 focus:outline-none focus:shadow-outline-purple">
+          Create account
+          <span class="ml-2" aria-hidden="true">+</span>
+        </button>
       </a>
     </div>
     <% } %>
   </div>
 </aside>
 
-<!-- Mobile Sidebar Backdrop -->
+<!-- Mobile sidebar backdrop -->
 <div
   x-show="isSideMenuOpen"
   x-transition:enter="transition ease-in-out duration-150"
@@ -65,13 +66,13 @@
   x-transition:leave-start="opacity-100"
   x-transition:leave-end="opacity-0"
   @click="closeSideMenu"
-  class="fixed inset-0 z-20 bg-black bg-opacity-50 md:hidden"
+  class="fixed inset-0 z-10 flex items-end bg-black bg-opacity-50 sm:items-center sm:justify-center md:hidden"
   style="display: none;"
 ></div>
 
-<!-- Mobile Sidebar -->
+<!-- Mobile sidebar -->
 <aside
-  class="fixed inset-y-0 left-0 z-30 flex-shrink-0 w-64 mt-16 overflow-y-auto bg-white dark:bg-gray-800 md:hidden border-r border-gray-200 dark:border-gray-700"
+  class="fixed inset-y-0 z-20 flex-shrink-0 w-64 mt-16 overflow-y-auto bg-white dark:bg-gray-800 md:hidden"
   x-show="isSideMenuOpen"
   x-transition:enter="transition ease-in-out duration-150"
   x-transition:enter-start="opacity-0 transform -translate-x-20"
@@ -83,22 +84,29 @@
   @keydown.escape="closeSideMenu"
   style="display: none;"
 >
-  <div class="py-4 text-gray-600 dark:text-gray-300">
-    <a href="/dashboard" class="flex items-center px-6 mb-4 text-xl font-bold text-gray-900 dark:text-white">
-      <img class="w-8 h-8 mr-2 rounded-lg" src="/PLogo.png" alt="PAROT logo" />
+  <div class="py-4 text-gray-600 dark:text-gray-400">
+    <a href="/dashboard" class="flex items-center px-6 mb-6 text-2xl font-semibold text-gray-900 dark:text-white">
+      <img class="w-8 h-8 mr-2" src="/PLogo.png" alt="logo" />
       PAROT
     </a>
-    <ul class="space-y-1">
+    <ul class="mt-6">
       <% navItems.filter(i => i.roles.includes(role)).forEach(item => { const isActive = active === item.id; %>
-      <li class="relative px-4">
+      <li class="relative px-6 py-3" data-nav-href="<%= item.href %>">
+        <span
+          data-active-bar
+          style="display: <%= isActive ? 'block' : 'none' %>;"
+          class="absolute inset-y-0 left-0 w-1 bg-purple-600 rounded-tr-lg rounded-br-lg"
+          aria-hidden="true"
+        ></span>
         <a
+          @click="closeSideMenu"
+          class="inline-flex items-center w-full text-sm font-semibold transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 <%= isActive ? 'text-gray-800 dark:text-gray-100' : '' %>"
           href="<%= item.href %>"
-          class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg <%= isActive ? 'bg-purple-50 text-purple-700 dark:bg-gray-700 dark:text-white font-semibold' : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700' %>"
         >
-          <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="<%= item.icon %>"></path>
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" stroke="currentColor">
+            <path d="<%= item.icon %>"></path>
           </svg>
-          <span class="ml-3"><%= item.label %></span>
+          <span class="ml-4"><%= item.label %></span>
         </a>
       </li>
       <% }) %>

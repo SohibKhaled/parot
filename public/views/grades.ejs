@@ -3,22 +3,23 @@
   <head>
     <% const pageTitle = 'Grades'; %>
     <%- include('partials/head') %>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.3/Chart.min.js" defer></script>
   </head>
-  <body class="bg-gray-50 dark:bg-gray-900">
-    <div class="flex h-screen" :class="{ 'overflow-hidden': isSideMenuOpen }">
+  <body>
+    <div
+      class="flex h-screen bg-gray-50 dark:bg-purple-900"
+      :class="{ 'overflow-hidden': isSideMenuOpen }"
+    >
       <% const activePage = 'grades'; %>
       <%- include('partials/sidebar') %>
 
-      <div class="flex flex-col flex-1 w-full overflow-hidden">
+      <div class="flex flex-col flex-1 w-full">
         <%- include('partials/header') %>
 
-        <main class="h-full overflow-y-auto p-6">
-          <div class="container mx-auto max-w-6xl space-y-6">
-            <div>
-              <h1 class="text-2xl font-extrabold text-gray-900 dark:text-white">Academic Grades & GPA</h1>
-              <p class="text-sm text-gray-500 dark:text-gray-400">Real-time scores from exams, assignments, and PAROT quizzes</p>
-            </div>
+        <main id="parot-main" class="h-full overflow-y-auto">
+          <div class="container px-6 mx-auto grid">
+            <h2 class="my-6 text-2xl font-semibold text-gray-700 dark:text-gray-200">
+              Grades
+            </h2>
 
             <%
               const list = grades || [];
@@ -28,63 +29,66 @@
               const gpa = (overallPct / 25).toFixed(2);
             %>
 
-            <!-- Summary Row -->
-            <div class="grid gap-5 sm:grid-cols-3">
-              <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
-                <p class="text-xs text-gray-500 dark:text-gray-400 font-medium">Overall Average</p>
-                <p class="text-3xl font-extrabold text-purple-600 dark:text-purple-400 mt-1"><%= overallPct %>%</p>
+            <div class="grid gap-4 sm:grid-cols-3 mb-6">
+              <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
+                <p class="text-xs text-gray-500 dark:text-gray-400">Overall Average</p>
+                <p class="text-2xl font-bold text-purple-600 dark:text-purple-300"><%= overallPct %>%</p>
               </div>
-              <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
-                <p class="text-xs text-gray-500 dark:text-gray-400 font-medium">Estimated GPA (4.0 scale)</p>
-                <p class="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1"><%= gpa %></p>
+              <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
+                <p class="text-xs text-gray-500 dark:text-gray-400">Estimated GPA</p>
+                <p class="text-2xl font-bold text-emerald-600 dark:text-emerald-300"><%= gpa %></p>
               </div>
-              <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
-                <p class="text-xs text-gray-500 dark:text-gray-400 font-medium">Graded Assessments</p>
-                <p class="text-3xl font-extrabold text-blue-600 dark:text-blue-400 mt-1"><%= list.length %></p>
+              <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
+                <p class="text-xs text-gray-500 dark:text-gray-400">Graded Items</p>
+                <p class="text-2xl font-bold text-blue-600 dark:text-blue-300"><%= list.length %></p>
               </div>
             </div>
 
             <% if (user.userType === 'teacher' || user.userType === 'admin') { %>
-            <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
-              <h2 class="text-base font-bold text-gray-900 dark:text-white mb-3">Record Student Grade</h2>
+            <div class="bg-white dark:bg-gray-800 p-5 rounded-lg shadow mb-6">
+              <h3 class="text-base font-semibold text-gray-700 dark:text-gray-200 mb-3">Record Student Grade</h3>
               <form action="/grades" method="post" class="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                <input type="email" name="studentEmail" placeholder="Student Email" value="student@parot.edu" required class="px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
-                <input type="text" name="studentName" placeholder="Student Name" value="Sohib Khaled" required class="px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
-                <input type="text" name="subject" placeholder="Subject" required class="px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
-                <input type="text" name="assessment" placeholder="Exam / Quiz" required class="px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
+                <input type="email" name="studentEmail" placeholder="Student Email" value="student@parot.edu" required class="px-3 py-2 text-sm rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
+                <input type="text" name="studentName" placeholder="Student Name" value="Sohib Khaled" required class="px-3 py-2 text-sm rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
+                <input type="text" name="subject" placeholder="Subject" required class="px-3 py-2 text-sm rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
+                <input type="text" name="assessment" placeholder="Exam / Quiz" required class="px-3 py-2 text-sm rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
                 <div class="flex gap-2">
-                  <input type="number" name="score" placeholder="Score" required class="w-1/2 px-2 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
-                  <input type="number" name="maxScore" placeholder="Max" value="100" required class="w-1/2 px-2 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
+                  <input type="number" name="score" placeholder="Score" required class="w-1/2 px-2 py-2 text-sm rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
+                  <input type="number" name="maxScore" placeholder="Max" value="100" required class="w-1/2 px-2 py-2 text-sm rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white" />
                 </div>
-                <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition">+ Save Grade</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded transition">+ Save Grade</button>
               </form>
             </div>
             <% } %>
 
-            <!-- Grades Grid -->
-            <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div class="space-y-6 pb-8">
               <% list.forEach(g => {
                 const pct = g.maxScore ? Math.round((g.score / g.maxScore) * 100) : 0;
               %>
-              <div class="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-sm border border-gray-200 dark:border-gray-700">
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200"><%= g.subject %></span>
-                  <span class="text-sm font-extrabold text-gray-900 dark:text-white"><%= g.score %> / <%= g.maxScore %></span>
+              <div class="max-w-3xl mx-auto">
+                <div class="relative group">
+                  <div class="absolute -inset-1 bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg blur opacity-25 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
+                  <div class="relative px-7 py-6 bg-white ring-1 ring-gray-900/5 rounded-lg flex items-center justify-between gap-6 dark:bg-gray-800">
+                    <div class="flex items-center space-x-4 flex-1">
+                      <svg class="w-8 h-8 text-purple-600 flex-shrink-0" fill="none" viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6.75 6.75C6.75 5.64543 7.64543 4.75 8.75 4.75H15.25C16.3546 4.75 17.25 5.64543 17.25 6.75V19.25L12 14.75L6.75 19.25V6.75Z"></path>
+                      </svg>
+                      <div class="space-y-1 flex-1">
+                        <p class="text-slate-800 dark:text-white font-semibold"><%= g.subject %> — <%= g.assessment %></p>
+                        <% if (user.userType !== 'student') { %>
+                        <p class="text-xs text-gray-500 dark:text-gray-300">Student: <%= g.studentName %></p>
+                        <% } %>
+                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mt-2">
+                          <div class="h-2 rounded-full <%= pct >= 80 ? 'bg-emerald-500' : pct >= 60 ? 'bg-purple-600' : 'bg-amber-500' %>" style="width: <%= pct %>%"></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="text-right flex-shrink-0">
+                      <p class="text-xl font-bold text-purple-600 dark:text-purple-300"><%= g.score %> / <%= g.maxScore %></p>
+                      <p class="text-xs text-gray-500 dark:text-gray-400"><%= pct %>%</p>
+                    </div>
+                  </div>
                 </div>
-                <h3 class="font-bold text-gray-900 dark:text-white"><%= g.assessment %></h3>
-                <% if (user.userType !== 'student') { %>
-                <p class="text-xs text-gray-500 dark:text-gray-400">Student: <%= g.studentName %></p>
-                <% } %>
-                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mt-3">
-                  <div class="h-2 rounded-full <%= pct >= 80 ? 'bg-emerald-500' : pct >= 60 ? 'bg-purple-600' : 'bg-amber-500' %>" style="width: <%= pct %>%"></div>
-                </div>
-                <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 mt-2">
-                  <span><%= pct %>%</span>
-                  <span>By <%= g.gradedBy %></span>
-                </div>
-                <% if (g.feedback) { %>
-                <p class="text-xs text-gray-600 dark:text-gray-300 mt-2 italic">"<%= g.feedback %>"</p>
-                <% } %>
               </div>
               <% }) %>
             </div>
